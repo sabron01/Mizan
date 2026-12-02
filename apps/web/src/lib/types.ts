@@ -1,0 +1,86 @@
+export interface Kpis {
+  meters: { total: number; active: number; stopped: number; cancelled: number }
+  invoices: {
+    count: number
+    totalAmount: number
+    paidAmount: number
+    outstanding: number
+    pendingValidation: number
+    recoveryRate: number
+  }
+  sanitation: { alerts: number; toReview: number; disputed: number; refunded: number; amount: number }
+  reconciliation: { openFindings: number }
+  quantityM3: number
+  sanitationAmount: number
+}
+
+export interface SeriesPoint {
+  month: string
+  total: number
+  count: number
+}
+
+export interface PlaceRef {
+  code: string
+  nameFr: string
+  nameAr: string | null
+}
+
+export interface InvoiceRow {
+  id: string
+  number: string
+  invoiceDate: string
+  dueDate: string | null
+  quantityM3: string
+  totalAmount: string
+  paidAmount: string
+  status: string
+  meter: { code: string; place: PlaceRef }
+  createdBy?: { firstName: string; lastName: string }
+  validatedBy?: { firstName: string; lastName: string } | null
+}
+
+export interface UserRow {
+  id: string
+  email: string
+  firstName: string
+  lastName: string
+  phone: string | null
+  locale: string
+  isActive: boolean
+  mustChangePassword: boolean
+  lastLoginAt: string | null
+  createdAt: string
+  roles: { code: string; labelFr: string; labelAr: string }[]
+}
+
+export interface UserProfile {
+  id: string
+  email: string
+  firstName: string
+  lastName: string
+  phone: string | null
+  locale: 'fr' | 'ar'
+  mustChangePassword: boolean
+  roles: string[]
+  permissions: string[]
+}
+
+export interface RoleRow {
+  code: string
+  labelFr: string
+  labelAr: string
+  isSystem: boolean
+  userCount: number
+  permissions: string[]
+}
+
+export interface PermissionGroup {
+  module: string
+  permissions: { code: string; action: string; labelFr: string; labelAr: string }[]
+}
+
+export interface Paginated<T> {
+  data: T[]
+  meta: { page: number; pageSize: number; total: number; totalPages: number }
+}
