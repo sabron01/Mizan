@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common'
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
@@ -32,6 +33,19 @@ export class InvoicesController {
   @RequirePermissions('invoices.read')
   list(@Query(new ZodPipe(listInvoicesSchema)) query: z.infer<typeof listInvoicesSchema>) {
     return this.invoices.list(query)
+  }
+
+  @Get('export')
+  @RequirePermissions('invoices.export')
+  async export(
+    @Query(new ZodPipe(listInvoicesSchema)) query: z.infer<typeof listInvoicesSchema>,
+    @Res({ passthrough: true }) res: any,
+  ) {
+    const { page, pageSize, ...filters } = query
+    const csv = await this.invoices.exportCsv(filters)
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.setHeader('Content-Disposition', 'attachment; filename="factures.csv"')
+    return csv
   }
 
   @Get(':id')

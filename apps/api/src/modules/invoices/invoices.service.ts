@@ -274,9 +274,17 @@ export class InvoicesService {
   async changeStatus(id: string, input: InvoiceStatusInput, actorId: string) {
     const before = await this.prisma.invoice.findFirst({
       where: { id, deletedAt: null },
-      include: { meter: true },
+      include: { meter: true, createdBy: true },
     })
     if (!before) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Facture introuvable.' })
+
+    // Séparation des tâches : le créateur d'une facture ne peut pas la valider.
+    if (input.status === 'validated' && before.createdById === actorId) {
+      throw new ConflictException({
+        code: 'SELF_VALIDATION_FORBIDDEN',
+        message: 'Le créateur d\'une facture ne peut pas la valider lui-même.',
+      })
+    }
 
     const allowed = VALID_TRANSITIONS[before.status] ?? []
     if (!allowed.includes(input.status)) {
@@ -378,6 +386,84 @@ export class InvoicesService {
       after: { quantityM3, waterAmount, sanitationAmount, fixedFees, otherFees, totalAmount },
     })
     return updated
+  }
+
+  async exportCsv(params: {
+    meterId?: string
+    periodId?: string
+    status?: string
+    q?: string
+  }): Promise<string> {
+    const where: Prisma.InvoiceWhereInput = {
+      ...(params.meterId ? { meterId: params.meterId } : {}),
+      ...(params.periodId ? { periodId: params.periodId } : {}),
+      ...(params.status ? { status: params.status as any } : {}),
+      ...(params.q
+        ? {
+            OR: [
+              { number: { contains: params.q, mode: 'insensitive' } },
+              { sonedeInvoiceNumber: { contains: params.q, mode: 'insensitive' } },
+              { meter: { code: { contains: params.q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+      deletedAt: null,
+    }
+    const invoices = await this.prisma.invoice.findMany({
+      where,
+      include: {
+        meter: { select: { code: true, sonedeNumber: true, place: { select: { nameFr: true, nameAr: true } } } },
+        period: { select: { code: true, labelFr: true, labelAr: true } },
+        createdBy: { select: { firstName: true, lastName: true } },
+        validatedBy: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { invoiceDate: 'asc' },
+    })
+
+    const escapeCsv = (value: unknown): string => {
+      if (value === null || value === undefined) return ''
+      const s = String(value)
+      if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
+        return `"${s.replace(/"/g, '""')}"`
+      }
+      return s
+    }
+
+    const headers = [
+      'Numéro',
+      'Compteur',
+      'SONEDE',
+      'Lieu',
+      'Période',
+      'Date facture',
+      'Échéance',
+      'Quantité m³',
+      'Total',
+      'Payé',
+      'Reste dû',
+      'Statut',
+      'Créé par',
+      'Validé par',
+    ]
+
+    const rows = invoices.map((inv) => [
+      inv.number,
+      inv.meter.code,
+      inv.meter.sonedeNumber ?? '',
+      inv.meter.place?.nameFr ?? inv.meter.place?.nameAr ?? '',
+      inv.period?.labelFr ?? inv.period?.labelAr ?? '',
+      inv.invoiceDate.toISOString().slice(0, 10),
+      inv.dueDate?.toISOString().slice(0, 10) ?? '',
+      Number(inv.quantityM3).toFixed(3),
+      Number(inv.totalAmount).toFixed(3),
+      Number(inv.paidAmount).toFixed(3),
+      (Number(inv.totalAmount) - Number(inv.paidAmount)).toFixed(3),
+      inv.status,
+      `${inv.createdBy?.firstName ?? ''} ${inv.createdBy?.lastName ?? ''}`.trim(),
+      `${inv.validatedBy?.firstName ?? ''} ${inv.validatedBy?.lastName ?? ''}`.trim(),
+    ])
+
+    return [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n')
   }
 
   private invoiceSnapshot(invoice: {
