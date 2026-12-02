@@ -11,7 +11,9 @@ const querySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(50),
   action: z.string().max(80).optional(),
   entityType: z.string().max(80).optional(),
+  entityId: z.string().max(120).optional(),
   actorId: z.string().uuid().optional(),
+  q: z.string().trim().max(120).optional(),
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
 })

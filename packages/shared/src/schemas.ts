@@ -9,6 +9,15 @@ export const paginationSchema = z.object({
 
 export const idSchema = z.string().uuid()
 
+/** Politique de mot de passe (document 05 : 12 caractères + 4 classes). */
+export const passwordSchema = z
+  .string()
+  .min(12, '12 caractères minimum')
+  .regex(/[a-z]/, 'Une minuscule est requise')
+  .regex(/[A-Z]/, 'Une majuscule est requise')
+  .regex(/[0-9]/, 'Un chiffre est requis')
+  .regex(/[^A-Za-z0-9]/, 'Un caractère spécial est requis')
+
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1, 'Mot de passe requis'),
@@ -22,13 +31,14 @@ export const refreshSchema = z.object({
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1),
-    newPassword: z
-      .string()
-      .min(12, '12 caractères minimum')
-      .regex(/[a-z]/, 'Une minuscule est requise')
-      .regex(/[A-Z]/, 'Une majuscule est requise')
-      .regex(/[0-9]/, 'Un chiffre est requis')
-      .regex(/[^A-Za-z0-9]/, 'Un caractère spécial est requis'),
+    newPassword: passwordSchema,
+  })
+  .strict()
+
+export const resetPasswordSchema = z
+  .object({
+    /** Généré côté serveur si absent. */
+    password: passwordSchema.optional(),
   })
   .strict()
 
@@ -48,13 +58,7 @@ export const createUserSchema = z
     lastName: z.string().trim().min(1).max(80),
     phone: z.string().trim().max(30).nullish(),
     locale: localeSchema.default('fr'),
-    password: z
-      .string()
-      .min(12, '12 caractères minimum')
-      .regex(/[a-z]/, 'Une minuscule est requise')
-      .regex(/[A-Z]/, 'Une majuscule est requise')
-      .regex(/[0-9]/, 'Un chiffre est requis')
-      .regex(/[^A-Za-z0-9]/, 'Un caractère spécial est requis'),
+    password: passwordSchema,
     roles: z.array(z.string().min(1)).min(1, 'Au moins un rôle est requis'),
   })
   .strict()

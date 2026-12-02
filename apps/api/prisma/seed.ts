@@ -15,7 +15,7 @@ import {
 
 const prisma = new PrismaClient()
 
-const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Mizan@2026!'
+const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Mizan@2026!+'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@tataouine.tn'
 const WITH_DEMO = process.env.SEED_DEMO !== 'false'
 

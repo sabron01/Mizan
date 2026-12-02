@@ -15,6 +15,7 @@ import { SettingsModule } from './modules/settings/settings.module'
 import { HealthModule } from './modules/health/health.module'
 import { DashboardModule } from './modules/dashboard/dashboard.module'
 import { ExercisesModule } from './modules/exercises/exercises.module'
+import { InventoryModule } from './modules/inventory/inventory.module'
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ExercisesModule } from './modules/exercises/exercises.module'
     HealthModule,
     DashboardModule,
     ExercisesModule,
+    InventoryModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

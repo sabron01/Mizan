@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import { PERMISSION_CATALOG, isPermissionCode } from '@mizan/shared'
 
 import { PrismaService } from '../../prisma/prisma.service'
@@ -62,7 +67,18 @@ export class RolesService {
       throw new NotFoundException({ code: 'NOT_FOUND', message: 'Rôle introuvable.' })
     }
 
-    const unknown = permissionCodes.filter((p) => !isPermissionCode(p))
+    const uniqueCodes = [...new Set(permissionCodes)]
+
+    // Garde-fou : sans cette permission, plus personne ne pourrait éditer la matrice.
+    if (code === 'admin' && !uniqueCodes.includes('roles.manage')) {
+      throw new ForbiddenException({
+        code: 'ADMIN_MATRIX_PROTECTED',
+        message:
+          "Le rôle Administrateur doit conserver la permission « Gérer les rôles » pour éviter un verrouillage de l'administration.",
+      })
+    }
+
+    const unknown = uniqueCodes.filter((p) => !isPermissionCode(p))
     if (unknown.length > 0) {
       throw new BadRequestException({
         code: 'INVALID_PERMISSION',
@@ -72,7 +88,7 @@ export class RolesService {
     }
 
     const permissions = await this.prisma.permission.findMany({
-      where: { code: { in: permissionCodes } },
+      where: { code: { in: uniqueCodes } },
     })
 
     const before = role.permissions.map((p) => p.permission.code).sort()
@@ -95,7 +111,7 @@ export class RolesService {
       entityType: 'role',
       entityId: role.id,
       before: { permissions: before },
-      after: { permissions: [...permissionCodes].sort() },
+      after: { permissions: [...uniqueCodes].sort() },
     })
 
     return this.list()

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import { PrismaService } from '../../prisma/prisma.service'
+import { currentRequestContext } from '../../common/request-context'
 
 export interface AuditInput {
   actorId?: string | null
@@ -23,6 +24,7 @@ export class AuditService {
   /** Journalise une action sensible. Ne fait jamais échouer l'opération métier. */
   async log(input: AuditInput): Promise<void> {
     try {
+      const context = currentRequestContext()
       await this.prisma.auditLog.create({
         data: {
           actorId: input.actorId ?? null,
@@ -31,9 +33,9 @@ export class AuditService {
           entityId: input.entityId ?? null,
           before: (input.before ?? undefined) as Prisma.InputJsonValue | undefined,
           after: (input.after ?? undefined) as Prisma.InputJsonValue | undefined,
-          ip: input.ip ?? null,
-          userAgent: input.userAgent ?? null,
-          requestId: input.requestId ?? null,
+          ip: input.ip ?? context?.ip ?? null,
+          userAgent: input.userAgent ?? context?.userAgent ?? null,
+          requestId: input.requestId ?? context?.requestId ?? null,
         },
       })
     } catch (error) {
@@ -46,14 +48,28 @@ export class AuditService {
     pageSize: number
     action?: string
     entityType?: string
+    entityId?: string
     actorId?: string
+    q?: string
     from?: string
     to?: string
   }) {
     const where: Prisma.AuditLogWhereInput = {
       ...(params.action ? { action: params.action } : {}),
       ...(params.entityType ? { entityType: params.entityType } : {}),
+      ...(params.entityId ? { entityId: params.entityId } : {}),
       ...(params.actorId ? { actorId: params.actorId } : {}),
+      ...(params.q
+        ? {
+            OR: [
+              { action: { contains: params.q, mode: 'insensitive' } },
+              { entityId: { contains: params.q, mode: 'insensitive' } },
+              { actor: { email: { contains: params.q, mode: 'insensitive' } } },
+              { actor: { firstName: { contains: params.q, mode: 'insensitive' } } },
+              { actor: { lastName: { contains: params.q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
       ...(params.from || params.to
         ? {
             createdAt: {

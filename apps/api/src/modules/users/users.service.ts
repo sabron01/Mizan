@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
@@ -25,6 +26,8 @@ export interface UserDto {
   locale: string
   isActive: boolean
   mustChangePassword: boolean
+  failedLoginCount: number
+  lockedUntil: Date | null
   lastLoginAt: Date | null
   createdAt: Date
   roles: { code: string; labelFr: string; labelAr: string }[]
@@ -147,6 +150,26 @@ export class UsersService {
     const existing = await this.prisma.user.findFirst({ where: { id, deletedAt: null }, include: userInclude })
     if (!existing) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Utilisateur introuvable.' })
 
+    if (id === actorId && input.isActive === false) {
+      throw new ForbiddenException({
+        code: 'CANNOT_DISABLE_SELF',
+        message: 'Vous ne pouvez pas désactiver votre propre compte.',
+      })
+    }
+
+    const currentlyAdmin = this.hasRole(existing, 'admin')
+    const losesAdmin = Boolean(
+      currentlyAdmin && input.roles && !input.roles.includes('admin'),
+    )
+    const deactivates = input.isActive === false && existing.isActive
+
+    if ((losesAdmin || (deactivates && currentlyAdmin)) && (await this.countOtherActiveAdmins(id)) === 0) {
+      throw new ForbiddenException({
+        code: 'LAST_ADMIN_PROTECTED',
+        message: 'Au moins un administrateur actif doit rester en fonction.',
+      })
+    }
+
     let rolesToSet: { id: string }[] | undefined
     if (input.roles) {
       rolesToSet = await this.resolveRoles(input.roles)
@@ -185,10 +208,19 @@ export class UsersService {
       before: {
         firstName: existing.firstName,
         lastName: existing.lastName,
+        phone: existing.phone,
+        locale: existing.locale,
         isActive: existing.isActive,
         roles: existing.roles.map((r) => r.role.code),
       },
-      after: input,
+      after: {
+        firstName: input.firstName ?? existing.firstName,
+        lastName: input.lastName ?? existing.lastName,
+        phone: input.phone !== undefined ? input.phone : existing.phone,
+        locale: input.locale ?? existing.locale,
+        isActive: input.isActive ?? existing.isActive,
+        roles: input.roles ?? existing.roles.map((r) => r.role.code),
+      },
     })
 
     return this.get(id)
@@ -226,6 +258,24 @@ export class UsersService {
     const user = await this.prisma.user.findFirst({ where: { id, deletedAt: null } })
     if (!user) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Utilisateur introuvable.' })
 
+    if (id === actorId) {
+      throw new ForbiddenException({
+        code: 'CANNOT_DELETE_SELF',
+        message: 'Vous ne pouvez pas supprimer votre propre compte.',
+      })
+    }
+
+    if (
+      user.isActive &&
+      (await this.prisma.userRole.count({ where: { userId: id, role: { code: 'admin' } } })) > 0 &&
+      (await this.countOtherActiveAdmins(id)) === 0
+    ) {
+      throw new ForbiddenException({
+        code: 'LAST_ADMIN_PROTECTED',
+        message: 'Au moins un administrateur actif doit rester en fonction.',
+      })
+    }
+
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id },
@@ -261,6 +311,21 @@ export class UsersService {
     return `${randomBytes(9).toString('base64url')}aA1!`
   }
 
+  private hasRole(user: { roles: { role: { code: string } }[] }, code: string): boolean {
+    return user.roles.some((userRole) => userRole.role.code === code)
+  }
+
+  private countOtherActiveAdmins(excludeUserId: string): Promise<number> {
+    return this.prisma.user.count({
+      where: {
+        id: { not: excludeUserId },
+        deletedAt: null,
+        isActive: true,
+        roles: { some: { role: { code: 'admin' } } },
+      },
+    })
+  }
+
   private toDto(user: UserWithRoles): UserDto {
     return {
       id: user.id,
@@ -271,6 +336,8 @@ export class UsersService {
       locale: user.locale,
       isActive: user.isActive,
       mustChangePassword: user.mustChangePassword,
+      failedLoginCount: user.failedLoginCount,
+      lockedUntil: user.lockedUntil,
       lastLoginAt: user.lastLoginAt,
       createdAt: user.createdAt,
       roles: user.roles.map((r) => ({

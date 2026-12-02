@@ -50,7 +50,7 @@ pnpm dev
 
 ### Comptes de démonstration
 
-Mot de passe commun : `Mizan@2026!`
+Mot de passe commun : `Mizan@2026!+`
 
 | Email | Rôle |
 |---|---|

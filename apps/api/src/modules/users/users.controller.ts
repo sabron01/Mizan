@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common'
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
-import { createUserSchema, updateUserSchema } from '@mizan/shared'
+import { createUserSchema, resetPasswordSchema, updateUserSchema } from '@mizan/shared'
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator'
 import { RequirePermissions } from '../../common/decorators/permissions.decorator'
@@ -19,8 +19,6 @@ const listSchema = z.object({
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
 })
-
-const resetPasswordSchema = z.object({ password: z.string().min(12).optional() })
 
 @ApiTags('Utilisateurs')
 @ApiBearerAuth()

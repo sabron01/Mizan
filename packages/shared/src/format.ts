@@ -40,6 +40,22 @@ export function formatDate(value: Date | string | null | undefined, locale: Loca
   }).format(d)
 }
 
+/** Date + heure (journal d'audit, horodatages techniques). */
+export function formatDateTime(value: Date | string | null | undefined, locale: Locale = 'fr'): string {
+  if (!value) return '—'
+  const d = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(d.getTime())) return '—'
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-TN' : 'ar-TN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    numberingSystem: 'latn',
+  }).format(d)
+}
+
 /** Arrondit un montant au millime (3 décimales). */
 export function roundAmount(value: number): number {
   return Math.round((value + Number.EPSILON) * 1000) / 1000

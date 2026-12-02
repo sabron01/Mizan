@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { ConfigService } from '@nestjs/config'
@@ -8,6 +14,17 @@ import { IS_PUBLIC_KEY } from '../decorators/public.decorator'
 import type { RequestUser, RequestWithUser } from '../request-user'
 
 export const ACCESS_COOKIE = 'mizan_at'
+
+type GuardRequest = RequestWithUser & { path?: string; originalUrl?: string }
+
+/** Routes accessibles tant que le changement de mot de passe initial n'est pas fait. */
+const PASSWORD_CHANGE_ALLOWED_PATHS = new Set([
+  '/api/v1/auth/me',
+  '/api/v1/auth/change-password',
+  '/api/v1/auth/logout',
+  '/api/v1/health/live',
+  '/api/v1/health/ready',
+])
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -24,7 +41,7 @@ export class JwtAuthGuard implements CanActivate {
       context.getClass(),
     ])
 
-    const request = context.switchToHttp().getRequest<RequestWithUser>()
+    const request = context.switchToHttp().getRequest<GuardRequest>()
     const token = this.extractToken(request)
 
     if (!token) {
@@ -69,6 +86,13 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException({ code: 'UNAUTHENTICATED', message: 'Compte inactif.' })
     }
 
+    if (user.mustChangePassword && !this.isPasswordChangeAllowed(request)) {
+      throw new ForbiddenException({
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Vous devez changer votre mot de passe avant de poursuivre.',
+      })
+    }
+
     const permissions = new Set<string>()
     for (const userRole of user.roles) {
       for (const rp of userRole.role.permissions) {
@@ -89,12 +113,18 @@ export class JwtAuthGuard implements CanActivate {
     return true
   }
 
-  private extractToken(request: RequestWithUser): string | undefined {
+  private extractToken(request: GuardRequest): string | undefined {
     const header = request.headers['authorization']
     const raw = Array.isArray(header) ? header[0] : header
     if (raw?.startsWith('Bearer ')) return raw.slice(7).trim()
 
     const cookies = (request as unknown as { cookies?: Record<string, string> }).cookies
     return cookies?.[ACCESS_COOKIE]
+  }
+
+  private isPasswordChangeAllowed(request: GuardRequest): boolean {
+    const raw = request.path ?? request.originalUrl ?? ''
+    const path = raw.split('?')[0].replace(/\/+$/, '') || '/'
+    return PASSWORD_CHANGE_ALLOWED_PATHS.has(path)
   }
 }
