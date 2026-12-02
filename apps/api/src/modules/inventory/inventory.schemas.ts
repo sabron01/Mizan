@@ -42,7 +42,9 @@ export const createMeterSchema = z.object({
   notes: optionalText(2000),
 })
 
+// Le statut a son endpoint dédié pour garantir l'écriture de l'historique.
 export const updateMeterSchema = createMeterSchema
+  .omit({ status: true })
   .partial()
   .extend({
     version: z.number().int().min(1),

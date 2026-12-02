@@ -104,6 +104,49 @@ export default async function MetersPage({ params }: { params: Promise<{ locale:
           </div>
         </div>
       )}
+
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">{t('placesTitle')}</h3>
+          <p className="mt-1 text-sm text-slate-500">{t('placesSubtitle')}</p>
+        </div>
+        {!places ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('unavailable')}</div>
+        ) : places.data.length === 0 ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('placesEmpty')}</div>
+        ) : (
+          <div className="card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className="th">{t('placeCode')}</th>
+                    <th className="th">{t('place')}</th>
+                    <th className="th">{t('category')}</th>
+                    <th className="th">{t('district')}</th>
+                    <th className="th text-end">{t('meterCount')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {places.data.map((place) => (
+                    <tr key={place.id} className="hover:bg-slate-50/60">
+                      <td className="td font-medium text-slate-900">{place.code}</td>
+                      <td className="td text-slate-700">
+                        {locale === 'ar' ? place.nameAr || place.nameFr : place.nameFr}
+                      </td>
+                      <td className="td text-slate-600">
+                        {locale === 'ar' ? place.category.labelAr : place.category.labelFr}
+                      </td>
+                      <td className="td text-slate-600">{place.district || '—'}</td>
+                      <td className="td text-end text-slate-600">{place._count.meters}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

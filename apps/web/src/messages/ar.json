@@ -188,6 +188,10 @@
   "inventory": {
     "title": "المواقع والعدادات",
     "subtitle": "{meters} عداد موزع على {places} موقع.",
+    "placesTitle": "المواقع المسجلة",
+    "placesSubtitle": "قائمة المواقع المرتبطة بها العدادات.",
+    "placesEmpty": "لا توجد مواقع مسجلة.",
+    "meterCount": "العدادات",
     "newPlace": "موقع جديد",
     "newMeter": "عداد جديد",
     "meterCode": "رمز العداد",

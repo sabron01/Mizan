@@ -188,6 +188,10 @@
   "inventory": {
     "title": "Lieux et compteurs",
     "subtitle": "{meters} compteur(s) répartis sur {places} lieu(x).",
+    "placesTitle": "Lieux enregistrés",
+    "placesSubtitle": "Référentiel des sites auxquels les compteurs sont rattachés.",
+    "placesEmpty": "Aucun lieu enregistré.",
+    "meterCount": "Compteurs",
     "newPlace": "Nouveau lieu",
     "newMeter": "Nouveau compteur",
     "meterCode": "Code compteur",
