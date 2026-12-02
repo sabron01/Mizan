@@ -5,6 +5,12 @@
 **Authentification** : `Authorization: Bearer <access_token>` (l'interface web passe par le BFF Next.js).
 **Documentation** : OpenAPI généré sur `/api/docs`, JSON sur `/api/docs-json`.
 
+**État d'implémentation au 2 décembre 2026** : les routes d'authentification, comptes, rôles,
+permissions, audit, paramètres, lecture des exercices, tableau de bord, catégories, lieux et
+compteurs sont présentes. Pour les routes des lieux et compteurs, voir `apps/api/src/modules/inventory`.
+Les routes de relevés, facturation, assainissement, rapprochement, documents et courriers ci-dessous
+restent des spécifications tant que leurs modules ne sont pas implémentés.
+
 ---
 
 ## 1. Conventions

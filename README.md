@@ -114,13 +114,23 @@ pnpm infra:prod:down
 |---|---|---|
 | 0 | Monorepo, Docker, Prisma, seed, CI de base | livré |
 | 1 | Authentification, RBAC, audit, comptes, tableau de bord, i18n | livré |
-| 2 | Référentiels lieux/compteurs, fiche bilingue | à venir |
+| 2 | Référentiels lieux/compteurs, fiche bilingue | en cours — API du parc et registre bilingue livrés ; édition détaillée à terminer |
 | 3 | Relevés, périodes, création de factures | à venir |
 | 4 | Validation obligatoire, cycle de vie, exports | à venir |
 | 5 | Assainissement, rapprochement | à venir |
 | 6 | Rapports, documents officiels, correspondances | à venir |
 | 7 | Exercices, corbeille, anomalies, carte | à venir |
 | 8 | Durcissement, performance, UAT | à venir |
+
+### Avancement du sprint 2 — 2 décembre 2026
+
+Le registre du parc permet de consulter les lieux et compteurs, de créer un lieu ou un compteur,
+et de changer l'état d'un compteur. L'API fournit aussi la recherche, la pagination, la modification,
+la suppression logique, l'historique des états et la mise à jour des coordonnées GPS. Les changements
+d'état sont historisés et les mises à jour concurrentes des compteurs sont contrôlées par version.
+
+La suite du sprint porte sur les formulaires de modification détaillée et les fiches bilingues
+imprimables. Les relevés, périodes et la création de factures restent au sprint 3.
 
 ### Sécurité — rappel
 

@@ -2,7 +2,7 @@
 
 **Projet** : plateforme de gestion des compteurs d'eau, factures et redevances d'assainissement — Municipalité de Tataouine.
 **Version** : 1.0 — document de conception.
-**Statut** : validé pour planification, à implémenter après bascule d'agent.
+**Statut** : décisions de conception validées ; développement en cours (sprint 2).
 
 ---
 
@@ -99,10 +99,15 @@
 
 ---
 
-## 7. Prochaine étape
+## 7. Avancement du développement — 2 décembre 2026
 
-1. Valider ce dossier et les arbitrages du document 01.
-2. Basculer sur l'agent d'implémentation pour créer le monorepo, le schéma Prisma et le squelette NestJS/Next.js.
-3. Démarrer le Sprint 0 (socle technique) puis le Sprint 1 (authentification et RBAC).
+| Sprint | État | Éléments présents dans le dépôt |
+|---|---|---|
+| 0 — Socle | Livré | Monorepo pnpm/Turborepo, Docker Compose, schéma Prisma, migrations et seed. |
+| 1 — Authentification et RBAC | Livré | Connexion et sessions, rôles/permissions, comptes, audit, tableau de bord, interface FR/AR. |
+| 2 — Référentiels et i18n | En cours | API catégories, lieux et compteurs ; recherche/pagination, création, modification API, suppression logique, historique d'état et GPS ; registre web bilingue avec création et changement d'état. |
+| 3 — Relevés et facturation initiale | À venir | Saisie des relevés, gestion des périodes et création/calcul des factures. |
 
-> Les documents ci-dessus sont des documents de conception. Aucun code n'a été créé dans le dépôt du projet.
+La modification détaillée des fiches depuis l'interface et la fiche compteur bilingue imprimable restent à terminer dans le sprint 2. Les sprints suivants et leur périmètre restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
+
+Les états ci-dessus décrivent les fonctions présentes dans le dépôt ; ils ne valent pas validation de recette métier. Les vérifications TypeScript de l'API et du web passent au 2 décembre 2026.

@@ -3,6 +3,19 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
+**État d'exécution au 2 décembre 2026** : sprints 0 et 1 livrés ; sprint 2 en cours. Voir le relevé ci-dessous pour le code déjà présent. Les critères de recette de ce document restent à valider par l'équipe et le métier.
+
+### État d'exécution
+
+| Sprint | État observé | Avancement |
+|---|---|---|
+| 0 | Livré | Socle monorepo, Docker, Prisma, migrations et seed disponibles. |
+| 1 | Livré | Authentification, garde des permissions, gestion des comptes et rôles, audit, tableau de bord, FR/AR. |
+| 2 | En cours | API des catégories, lieux et compteurs ; registre web bilingue, création et changement d'état. Reste : édition détaillée des fiches et fiche imprimable. |
+| 3 | À venir | Relevés, périodes de facturation et création/calcul des factures. |
+
+Les sprints 4 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
+
 ---
 
 ## 1. Équipe et hypothèses
