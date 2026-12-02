@@ -16,6 +16,9 @@ import { HealthModule } from './modules/health/health.module'
 import { DashboardModule } from './modules/dashboard/dashboard.module'
 import { ExercisesModule } from './modules/exercises/exercises.module'
 import { InventoryModule } from './modules/inventory/inventory.module'
+import { BillingPeriodsModule } from './modules/billing-periods/billing-periods.module'
+import { ReadingsModule } from './modules/readings/readings.module'
+import { InvoicesModule } from './modules/invoices/invoices.module'
 
 @Module({
   imports: [
@@ -36,6 +39,9 @@ import { InventoryModule } from './modules/inventory/inventory.module'
     DashboardModule,
     ExercisesModule,
     InventoryModule,
+    BillingPeriodsModule,
+    ReadingsModule,
+    InvoicesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

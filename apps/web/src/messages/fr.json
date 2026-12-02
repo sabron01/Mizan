@@ -45,7 +45,9 @@
     "users": "Utilisateurs",
     "roles": "Rôles et permissions",
     "audit": "Journal d'audit",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "periods": "P?riodes",
+    "readings": "Relev?s"
   },
   "auth": {
     "title": "Connexion",
@@ -272,5 +274,51 @@
   "placeholder": {
     "title": "Module en préparation",
     "description": "Les écrans de ce module sont planifiés dans les prochains sprints."
+  },
+  "billing-periods": {
+    "title": "P?riodes de facturation",
+    "subtitle": "{count} p?riode(s)",
+    "newPeriod": "Nouvelle p?riode",
+    "code": "Code",
+    "label": "Libell?",
+    "exercise": "Exercice",
+    "startDate": "D?but",
+    "endDate": "Fin",
+    "status": "?tat",
+    "actions": "Actions",
+    "view": "Voir",
+    "unavailable": "Les p?riodes sont indisponibles.",
+    "empty": "Aucune p?riode enregistr?e.",
+    "status_open": "Ouverte",
+    "status_closed": "Cl?tur?e"
+  },
+  "readings": {
+    "title": "Relev?s",
+    "subtitle": "{count} relev?(s)",
+    "newReading": "Nouveau relev?",
+    "meter": "Compteur",
+    "place": "Lieu",
+    "readingDate": "Date",
+    "previousIndex": "Index pr?c?dent",
+    "currentIndex": "Index courant",
+    "quantity": "Quantit?",
+    "source": "Source",
+    "agent": "Agent",
+    "unavailable": "Les relev?s sont indisponibles.",
+    "empty": "Aucun relev? enregistr?."
+  },
+  "invoices": {
+    "title": "Factures",
+    "subtitle": "{count} facture(s)",
+    "newInvoice": "Nouvelle facture",
+    "number": "Num?ro",
+    "meter": "Compteur",
+    "invoiceDate": "Date facture",
+    "dueDate": "?ch?ance",
+    "total": "Total",
+    "paid": "Pay?",
+    "status": "?tat",
+    "unavailable": "Les factures sont indisponibles.",
+    "empty": "Aucune facture enregistr?e."
   }
 }

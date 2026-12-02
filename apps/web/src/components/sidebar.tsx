@@ -27,11 +27,13 @@ const SECTIONS: NavSection[] = [
     items: [
       { href: '/meters', labelKey: 'meters', icon: 'meter', permission: 'meters.read' },
       { href: '/map', labelKey: 'map', icon: 'map', permission: 'map.read' },
+      { href: '/readings', labelKey: 'readings', icon: 'droplet', permission: 'readings.read' },
     ],
   },
   {
     key: 'billing',
     items: [
+      { href: '/billing-periods', labelKey: 'periods', icon: 'clock', permission: 'periods.read' },
       { href: '/invoices', labelKey: 'invoices', icon: 'invoice', permission: 'invoices.read' },
       { href: '/sanitation', labelKey: 'sanitation', icon: 'droplet', permission: 'sanitation.read' },
       {
