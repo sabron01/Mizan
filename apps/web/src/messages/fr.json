@@ -24,7 +24,14 @@
     "name": "Nom",
     "close": "Fermer",
     "previous": "Précédent",
-    "next": "Suivant"
+    "next": "Suivant",
+    "position": "N?",
+    "type": "Type",
+    "labelFr": "Libell? FR",
+    "labelAr": "Libell? AR",
+    "back": "Retour",
+    "unitPrice": "Prix unitaire",
+    "error": "Erreur"
   },
   "sections": {
     "pilotage": "Pilotage",
@@ -319,6 +326,13 @@
     "paid": "Pay?",
     "status": "?tat",
     "unavailable": "Les factures sont indisponibles.",
-    "empty": "Aucune facture enregistr?e."
+    "empty": "Aucune facture enregistr?e.",
+    "confirmValidate": "Valider cette facture ?",
+    "validateReason": "Validation depuis le registre",
+    "validateError": "?chec de la validation. Actualisez et r?essayez.",
+    "export": "Exporter CSV",
+    "outstanding": "Reste d?",
+    "actions": "Actions",
+    "validate": "Valider"
   }
 }
