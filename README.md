@@ -114,22 +114,31 @@ pnpm infra:prod:down
 |---|---|---|
 | 0 | Monorepo, Docker, Prisma, seed, CI de base | livré |
 | 1 | Authentification, RBAC, audit, comptes, tableau de bord, i18n | livré |
-| 2 | Référentiels lieux/compteurs, fiche bilingue | en cours — édition, recherche et fiche imprimable disponibles ; recette métier à faire |
-| 3 | Relevés, périodes, création de factures | à venir |
-| 4 | Validation obligatoire, cycle de vie, exports | à venir |
+| 2 | Référentiels lieux/compteurs, fiche bilingue | livré |
+| 3 | Relevés, périodes, création de factures | en cours — API relevés/périodes/factures, export CSV, détail, validation séparée |
+| 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
 | 5 | Assainissement, rapprochement | à venir |
 | 6 | Rapports, documents officiels, correspondances | à venir |
 | 7 | Exercices, corbeille, anomalies, carte | à venir |
 | 8 | Durcissement, performance, UAT | à venir |
 
-### Avancement du sprint 2 — 2 décembre 2026
+### Avancement du sprint 2 — 3 décembre 2026
 
 Le registre du parc permet de consulter, rechercher, filtrer, créer et modifier les lieux et compteurs.
 Les changements de statut et d'affectation sont historisés, avec motif et auteur ; les mises à jour
 concurrentes des compteurs sont contrôlées par version. La fiche compteur bilingue réunit les données
-du lieu, les coordonnées, les historiques et les totaux disponibles, et peut être imprimée.
+du lieu, les coordonnées, les historiques et les totaux disponibles, et peut être imprimée. Le sprint 2
+est considéré comme livré (code + tests unitaires).
 
-La recette métier FR/AR reste à réaliser. Les relevés, périodes et la création de factures restent au sprint 3.
+### Avancement du sprint 3 — 3 décembre 2026
+
+API et interface pour les relevés, périodes de facturation et factures :
+- Saisie de relevés avec détection d'incohérences (index décroissant, quantité nulle)
+- Périodes de facturation avec ouverture/clôture et validation de chevauchement
+- Factures avec calcul automatique (eau, assainissement, fixes, autres), cycle de vie complet,
+  séparation créateur/validateur, export CSV et détail avec historique de statut
+
+La recette métier FR/AR reste à réaliser.
 
 ### Sécurité — rappel
 

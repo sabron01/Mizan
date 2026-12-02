@@ -3,7 +3,7 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
-**État d'exécution au 2 décembre 2026** : sprints 0 et 1 livrés ; sprint 2 en cours. Voir le relevé ci-dessous pour le code déjà présent. Les critères de recette de ce document restent à valider par l'équipe et le métier.
+**État d'exécution au 3 décembre 2026** : sprints 0, 1 et 2 livrés ; sprint 3 implémenté, recette restante ; sprint 4 en cours (validation séparée, export CSV, détail facture).
 
 ### État d'exécution
 
@@ -11,10 +11,11 @@
 |---|---|---|
 | 0 | Livré | Socle monorepo, Docker, Prisma, migrations et seed disponibles. |
 | 1 | Livré | Authentification, garde des permissions, gestion des comptes et rôles, audit, tableau de bord, FR/AR. |
-| 2 | En cours | API et interface bilingue : recherche, filtres, création et édition ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette FR/AR restante. |
-| 3 | À venir | Relevés, périodes de facturation et création/calcul des factures. |
+| 2 | Livré | API et interface bilingue : recherche, filtres, création et édition ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. |
+| 3 | En cours | Relevés (saisie, incohérences), périodes de facturation, factures (création, calcul, cycle de vie, export CSV, détail). Recette métier FR/AR restante. |
+| 4 | En cours | Validation obligatoire (séparation créateur/validateur), export CSV, détail facture avec historique de statut. Dashboard v1 existant. |
 
-Les sprints 4 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
+Les sprints 5 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 
 ---
 
