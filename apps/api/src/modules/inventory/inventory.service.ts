@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import { PrismaService } from '../../prisma/prisma.service'
 import { AuditService } from '../audit/audit.service'
@@ -208,6 +213,68 @@ export class InventoryService {
     return meter
   }
 
+  async getMeterSheet(id: string) {
+    const meter = await this.prisma.meter.findFirst({
+      where: { id, deletedAt: null },
+      include: {
+        place: { include: { category: true } },
+        statusHistory: { orderBy: { changedAt: 'desc' } },
+        assignmentHistory: {
+          include: {
+            fromPlace: { select: { id: true, code: true, nameFr: true, nameAr: true } },
+            toPlace: { select: { id: true, code: true, nameFr: true, nameAr: true } },
+          },
+          orderBy: { changedAt: 'desc' },
+        },
+      },
+    })
+    if (!meter) throw this.notFound('Compteur introuvable.')
+    const changedByIds = [
+      ...new Set([
+        ...meter.statusHistory.flatMap((entry) => entry.changedBy ?? []),
+        ...meter.assignmentHistory.flatMap((entry) => entry.changedBy ?? []),
+      ]),
+    ]
+    const [readings, invoices, actors] = await Promise.all([
+      this.prisma.reading.aggregate({
+        where: { meterId: id, deletedAt: null },
+        _count: { _all: true },
+        _sum: { quantity: true },
+      }),
+      this.prisma.invoice.aggregate({
+        where: { meterId: id, deletedAt: null },
+        _count: { _all: true },
+        _sum: { quantityM3: true, totalAmount: true, paidAmount: true },
+      }),
+      this.prisma.user.findMany({
+        where: { id: { in: changedByIds } },
+        select: { id: true, firstName: true, lastName: true },
+      }),
+    ])
+    const actorNames = new Map(
+      actors.map((actor) => [actor.id, `${actor.firstName} ${actor.lastName}`]),
+    )
+    return {
+      ...meter,
+      statusHistory: meter.statusHistory.map((entry) => ({
+        ...entry,
+        changedByName: entry.changedBy ? (actorNames.get(entry.changedBy) ?? null) : null,
+      })),
+      assignmentHistory: meter.assignmentHistory.map((entry) => ({
+        ...entry,
+        changedByName: entry.changedBy ? (actorNames.get(entry.changedBy) ?? null) : null,
+      })),
+      totals: {
+        readingCount: readings._count._all,
+        readingQuantityM3: Number(readings._sum.quantity ?? 0),
+        invoiceCount: invoices._count._all,
+        billedQuantityM3: Number(invoices._sum.quantityM3 ?? 0),
+        billedAmount: Number(invoices._sum.totalAmount ?? 0),
+        paidAmount: Number(invoices._sum.paidAmount ?? 0),
+      },
+    }
+  }
+
   async createMeter(input: MeterData, actorId: string) {
     await this.getPlace(input.placeId)
     try {
@@ -221,6 +288,15 @@ export class InventoryService {
             meterId: created.id,
             oldStatus: null,
             newStatus: created.status,
+            reason: 'Création du compteur',
+            changedBy: actorId,
+          },
+        })
+        await tx.meterAssignmentHistory.create({
+          data: {
+            meterId: created.id,
+            fromPlaceId: null,
+            toPlaceId: created.placeId,
             reason: 'Création du compteur',
             changedBy: actorId,
           },
@@ -240,17 +316,43 @@ export class InventoryService {
     }
   }
 
-  async updateMeter(id: string, input: Partial<MeterData> & { version: number }, actorId: string) {
+  async updateMeter(
+    id: string,
+    input: Partial<MeterData> & { version: number; assignmentReason?: string },
+    actorId: string,
+  ) {
     const before = await this.getMeter(id)
     if (before.version !== input.version) throw this.versionConflict()
     if (input.placeId) await this.getPlace(input.placeId)
-    const { version, ...data } = input
-    try {
-      const result = await this.prisma.meter.updateMany({
-        where: { id, version, deletedAt: null },
-        data: { ...data, version: { increment: 1 } },
+    const { version, assignmentReason, ...data } = input
+    const reassigned = Boolean(data.placeId && data.placeId !== before.placeId)
+    if (reassigned && !assignmentReason?.trim()) {
+      throw new BadRequestException({
+        code: 'ASSIGNMENT_REASON_REQUIRED',
+        message: "Un motif est obligatoire lors d'un changement d'affectation.",
       })
-      if (!result.count) throw this.versionConflict()
+    }
+    try {
+      const updated = await this.prisma.$transaction(async (tx) => {
+        const result = await tx.meter.updateMany({
+          where: { id, version, deletedAt: null },
+          data: { ...data, version: { increment: 1 } },
+        })
+        if (!result.count) return false
+        if (reassigned && data.placeId) {
+          await tx.meterAssignmentHistory.create({
+            data: {
+              meterId: id,
+              fromPlaceId: before.placeId,
+              toPlaceId: data.placeId,
+              reason: assignmentReason!.trim(),
+              changedBy: actorId,
+            },
+          })
+        }
+        return true
+      })
+      if (!updated) throw this.versionConflict()
       const meter = await this.getMeter(id)
       await this.audit.log({
         actorId,
@@ -258,7 +360,7 @@ export class InventoryService {
         entityType: 'meter',
         entityId: id,
         before: this.meterSnapshot(before),
-        after: data,
+        after: { ...data, ...(reassigned ? { assignmentReason } : {}) },
       })
       return meter
     } catch (error) {
@@ -310,6 +412,18 @@ export class InventoryService {
     await this.getMeter(id)
     return this.prisma.meterStatusHistory.findMany({
       where: { meterId: id },
+      orderBy: { changedAt: 'desc' },
+    })
+  }
+
+  async meterAssignmentHistory(id: string) {
+    await this.getMeter(id)
+    return this.prisma.meterAssignmentHistory.findMany({
+      where: { meterId: id },
+      include: {
+        fromPlace: { select: { id: true, code: true, nameFr: true, nameAr: true } },
+        toPlace: { select: { id: true, code: true, nameFr: true, nameAr: true } },
+      },
       orderBy: { changedAt: 'desc' },
     })
   }

@@ -114,7 +114,7 @@ pnpm infra:prod:down
 |---|---|---|
 | 0 | Monorepo, Docker, Prisma, seed, CI de base | livré |
 | 1 | Authentification, RBAC, audit, comptes, tableau de bord, i18n | livré |
-| 2 | Référentiels lieux/compteurs, fiche bilingue | en cours — API du parc et registre bilingue livrés ; édition détaillée à terminer |
+| 2 | Référentiels lieux/compteurs, fiche bilingue | en cours — édition, recherche et fiche imprimable disponibles ; recette métier à faire |
 | 3 | Relevés, périodes, création de factures | à venir |
 | 4 | Validation obligatoire, cycle de vie, exports | à venir |
 | 5 | Assainissement, rapprochement | à venir |
@@ -124,13 +124,12 @@ pnpm infra:prod:down
 
 ### Avancement du sprint 2 — 2 décembre 2026
 
-Le registre du parc permet de consulter les lieux et compteurs, de créer un lieu ou un compteur,
-et de changer l'état d'un compteur. L'API fournit aussi la recherche, la pagination, la modification,
-la suppression logique, l'historique des états et la mise à jour des coordonnées GPS. Les changements
-d'état sont historisés et les mises à jour concurrentes des compteurs sont contrôlées par version.
+Le registre du parc permet de consulter, rechercher, filtrer, créer et modifier les lieux et compteurs.
+Les changements de statut et d'affectation sont historisés, avec motif et auteur ; les mises à jour
+concurrentes des compteurs sont contrôlées par version. La fiche compteur bilingue réunit les données
+du lieu, les coordonnées, les historiques et les totaux disponibles, et peut être imprimée.
 
-La suite du sprint porte sur les formulaires de modification détaillée et les fiches bilingues
-imprimables. Les relevés, périodes et la création de factures restent au sprint 3.
+La recette métier FR/AR reste à réaliser. Les relevés, périodes et la création de factures restent au sprint 3.
 
 ### Sécurité — rappel
 

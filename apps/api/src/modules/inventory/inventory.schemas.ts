@@ -48,8 +48,11 @@ export const updateMeterSchema = createMeterSchema
   .partial()
   .extend({
     version: z.number().int().min(1),
+    assignmentReason: z.string().trim().min(1).max(500).optional(),
   })
-  .refine((value) => Object.keys(value).some((key) => key !== 'version'))
+  .refine((value) =>
+    Object.keys(value).some((key) => !['version', 'assignmentReason'].includes(key)),
+  )
 
 export const meterStatusSchema = z.object({
   status: z.enum(['active', 'stopped', 'cancelled']),

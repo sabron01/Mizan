@@ -29,7 +29,7 @@ export class MetersController {
   @Get(':id')
   @RequirePermissions('meters.read')
   get(@Param('id') id: string) {
-    return this.inventory.getMeter(id)
+    return this.inventory.getMeterSheet(id)
   }
 
   @Post()
@@ -71,6 +71,12 @@ export class MetersController {
   @RequirePermissions('meters.read')
   history(@Param('id') id: string) {
     return this.inventory.meterHistory(id)
+  }
+
+  @Get(':id/assignments')
+  @RequirePermissions('meters.read')
+  assignments(@Param('id') id: string) {
+    return this.inventory.meterAssignmentHistory(id)
   }
 
   @Patch(':id/location')

@@ -347,7 +347,7 @@ async function seedDemoData() {
   for (const meter of DEMO_METERS) {
     const place = await prisma.place.findUnique({ where: { code: meter.place } })
     if (!place) continue
-    await prisma.meter.upsert({
+    const seededMeter = await prisma.meter.upsert({
       where: { code: meter.code },
       create: {
         code: meter.code,
@@ -361,6 +361,30 @@ async function seedDemoData() {
       },
       update: {},
     })
+    const hasAssignmentHistory = await prisma.meterAssignmentHistory.count({
+      where: { meterId: seededMeter.id },
+    })
+    if (!hasAssignmentHistory) {
+      await prisma.meterAssignmentHistory.create({
+        data: {
+          meterId: seededMeter.id,
+          toPlaceId: place.id,
+          reason: 'Affectation initiale des données de démonstration',
+        },
+      })
+    }
+    const hasStatusHistory = await prisma.meterStatusHistory.count({
+      where: { meterId: seededMeter.id },
+    })
+    if (!hasStatusHistory) {
+      await prisma.meterStatusHistory.create({
+        data: {
+          meterId: seededMeter.id,
+          newStatus: meter.status,
+          reason: 'État initial des données de démonstration',
+        },
+      })
+    }
   }
 
   const periods = exercise.periods.sort((a, b) => a.startDate.getTime() - b.startDate.getTime())

@@ -105,9 +105,9 @@
 |---|---|---|
 | 0 — Socle | Livré | Monorepo pnpm/Turborepo, Docker Compose, schéma Prisma, migrations et seed. |
 | 1 — Authentification et RBAC | Livré | Connexion et sessions, rôles/permissions, comptes, audit, tableau de bord, interface FR/AR. |
-| 2 — Référentiels et i18n | En cours | API catégories, lieux et compteurs ; recherche/pagination, création, modification API, suppression logique, historique d'état et GPS ; registre web bilingue avec création et changement d'état. |
+| 2 — Référentiels et i18n | En cours | API et interface bilingue de recherche, création et modification ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette métier FR/AR restante. |
 | 3 — Relevés et facturation initiale | À venir | Saisie des relevés, gestion des périodes et création/calcul des factures. |
 
-La modification détaillée des fiches depuis l'interface et la fiche compteur bilingue imprimable restent à terminer dans le sprint 2. Les sprints suivants et leur périmètre restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
+Les principales fonctions de référentiel prévues au sprint 2 sont maintenant présentes. La recette métier FR/AR reste à faire avant de considérer le sprint terminé. Les sprints suivants et leur périmètre restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
 
 Les états ci-dessus décrivent les fonctions présentes dans le dépôt ; ils ne valent pas validation de recette métier. Les vérifications TypeScript de l'API et du web passent au 2 décembre 2026.

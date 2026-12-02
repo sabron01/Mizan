@@ -216,6 +216,7 @@ Réponse `409 EXERCISE_CLOSED` si des factures sont encore en attente de validat
 | DELETE | `/meters/:id` | `meters.delete` |
 | POST | `/meters/:id/status` | `meters.update` |
 | GET | `/meters/:id/history` | `meters.read` |
+| GET | `/meters/:id/assignments` | `meters.read` |
 | GET | `/meters/:id/readings` | `readings.read` |
 | GET | `/meters/:id/invoices` | `invoices.read` |
 | PATCH | `/meters/:id/location` | `map.update` |
@@ -234,6 +235,11 @@ Réponse `409 EXERCISE_CLOSED` si des factures sont encore en attente de validat
   "notes": "Compteur du stade annexe"
 }
 ```
+
+La création initialise l'historique du statut et de l'affectation. Lorsqu'un `PATCH /meters/:id`
+change `placeId`, `assignmentReason` est obligatoire. Le changement de lieu et l'écriture de son
+historique sont atomiques. `GET /meters/:id` fournit la fiche bilingue, les historiques complets et
+les totaux agrégés de relevés et de factures pour l'impression.
 
 ---
 

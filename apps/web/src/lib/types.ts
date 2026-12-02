@@ -47,8 +47,10 @@ export interface MeterRow {
   sonedeNumber: string | null
   status: 'active' | 'stopped' | 'cancelled'
   installedAt: string | null
+  cancelledAt?: string | null
   latitude: string | null
   longitude: string | null
+  notes?: string | null
   version: number
   place: PlaceRef & { category: CategoryRow }
 }
@@ -57,6 +59,10 @@ export interface PlaceRow extends PlaceRef {
   id: string
   category: CategoryRow
   district: string | null
+  administration?: string | null
+  notes?: string | null
+  addressFr?: string | null
+  addressAr?: string | null
   _count: { meters: number }
 }
 

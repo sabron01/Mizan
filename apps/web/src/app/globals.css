@@ -52,3 +52,16 @@ body {
 ::selection {
   @apply bg-brand-200 text-brand-900;
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: white !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

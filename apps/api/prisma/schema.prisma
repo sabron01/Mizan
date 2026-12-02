@@ -4,6 +4,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  engineType = "binary"
 }
 
 datasource db {
@@ -274,6 +275,8 @@ model Place {
 
   category MeterCategory @relation(fields: [categoryId], references: [id])
   meters   Meter[]
+  meterAssignmentsFrom MeterAssignmentHistory[] @relation("MeterAssignmentFrom")
+  meterAssignmentsTo   MeterAssignmentHistory[] @relation("MeterAssignmentTo")
 
   @@index([categoryId])
   @@index([deletedAt])
@@ -299,6 +302,7 @@ model Meter {
 
   place         Place                  @relation(fields: [placeId], references: [id])
   statusHistory MeterStatusHistory[]
+  assignmentHistory MeterAssignmentHistory[]
   readings      Reading[]
   invoices      Invoice[]
   findings      ReconciliationFinding[]
@@ -323,6 +327,23 @@ model MeterStatusHistory {
 
   @@index([meterId, changedAt])
   @@map("meter_status_history")
+}
+
+model MeterAssignmentHistory {
+  id          String   @id @default(uuid())
+  meterId     String   @map("meter_id")
+  fromPlaceId String?  @map("from_place_id")
+  toPlaceId   String   @map("to_place_id")
+  reason      String
+  changedBy   String?  @map("changed_by")
+  changedAt   DateTime @default(now()) @map("changed_at")
+
+  meter     Meter  @relation(fields: [meterId], references: [id], onDelete: Cascade)
+  fromPlace Place? @relation("MeterAssignmentFrom", fields: [fromPlaceId], references: [id])
+  toPlace   Place  @relation("MeterAssignmentTo", fields: [toPlaceId], references: [id])
+
+  @@index([meterId, changedAt])
+  @@map("meter_assignment_history")
 }
 
 model Tariff {

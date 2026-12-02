@@ -11,7 +11,7 @@
 |---|---|---|
 | 0 | Livré | Socle monorepo, Docker, Prisma, migrations et seed disponibles. |
 | 1 | Livré | Authentification, garde des permissions, gestion des comptes et rôles, audit, tableau de bord, FR/AR. |
-| 2 | En cours | API des catégories, lieux et compteurs ; registre web bilingue, création et changement d'état. Reste : édition détaillée des fiches et fiche imprimable. |
+| 2 | En cours | API et interface bilingue : recherche, filtres, création et édition ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette FR/AR restante. |
 | 3 | À venir | Relevés, périodes de facturation et création/calcul des factures. |
 
 Les sprints 4 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.

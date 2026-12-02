@@ -96,12 +96,20 @@ export function CreateInventoryForm({
               <input name="district" className="input mt-1" />
             </label>
             <label className="label">
+              {t('administration')}
+              <input name="administration" className="input mt-1" />
+            </label>
+            <label className="label">
               {t('addressFr')}
               <input name="addressFr" className="input mt-1" />
             </label>
             <label className="label">
               {t('addressAr')}
               <input name="addressAr" dir="rtl" className="input mt-1" />
+            </label>
+            <label className="label sm:col-span-2">
+              {t('notes')}
+              <textarea name="notes" rows={2} className="input mt-1" />
             </label>
           </>
         ) : (
@@ -124,6 +132,32 @@ export function CreateInventoryForm({
             <label className="label">
               {t('installedAt')}
               <input name="installedAt" type="date" className="input mt-1" />
+            </label>
+            <label className="label">
+              {t('latitude')}
+              <input
+                name="latitude"
+                type="number"
+                step="any"
+                min="-90"
+                max="90"
+                className="input mt-1"
+              />
+            </label>
+            <label className="label">
+              {t('longitude')}
+              <input
+                name="longitude"
+                type="number"
+                step="any"
+                min="-180"
+                max="180"
+                className="input mt-1"
+              />
+            </label>
+            <label className="label sm:col-span-2">
+              {t('notes')}
+              <textarea name="notes" rows={2} className="input mt-1" />
             </label>
           </>
         )}

@@ -24,6 +24,9 @@ erDiagram
   METER_CATEGORIES ||--o{ TARIFFS : tarife
   PLACES ||--o{ METERS : heberge
   METERS ||--o{ METER_STATUS_HISTORY : historise
+  METERS ||--o{ METER_ASSIGNMENT_HISTORY : historise_affectation
+  PLACES ||--o{ METER_ASSIGNMENT_HISTORY : ancienne_affectation
+  PLACES ||--o{ METER_ASSIGNMENT_HISTORY : nouvelle_affectation
   METERS ||--o{ READINGS : releve
   BILLING_PERIODS ||--o{ READINGS : cadre
   METERS ||--o{ INVOICES : facture
@@ -69,6 +72,7 @@ erDiagram
 | `places` | Lieux physiques. | `id`, `code` unique, `name_fr`, `name_ar`, `category_id`, `address_fr`, `address_ar`, `administration`, `district`, `notes`, `created_at`, `updated_at`, `deleted_at`. |
 | `meters` | Compteurs. | `id`, `code` unique, `sonede_number` unique nullable, `place_id`, `status` (`active`/`stopped`/`cancelled`), `installed_at`, `cancelled_at`, `latitude`, `longitude`, `location_verified`, `notes`, `version`, `created_at`, `updated_at`, `deleted_at`. |
 | `meter_status_history` | Historique des statuts. | `id`, `meter_id`, `old_status`, `new_status`, `reason`, `changed_by`, `changed_at`. |
+| `meter_assignment_history` | Historique des affectations d'un compteur à un lieu. | `id`, `meter_id`, `from_place_id`, `to_place_id`, `reason`, `changed_by`, `changed_at`. |
 | `tariffs` | Tarifs par catégorie et exercice. | `id`, `category_id`, `exercise_id`, `price_per_m3`, `sanitation_rate`, `fixed_fee`, `valid_from`, `valid_to`. |
 
 ### 2.3 Exploitation
@@ -320,6 +324,8 @@ model Place {
   deletedAt      DateTime?
   category       MeterCategory @relation(fields: [categoryId], references: [id])
   meters         Meter[]
+  meterAssignmentsFrom MeterAssignmentHistory[] @relation("MeterAssignmentFrom")
+  meterAssignmentsTo   MeterAssignmentHistory[] @relation("MeterAssignmentTo")
 }
 
 model Meter {
@@ -340,6 +346,7 @@ model Meter {
   deletedAt       DateTime?
   place           Place       @relation(fields: [placeId], references: [id])
   statusHistory   MeterStatusHistory[]
+  assignmentHistory MeterAssignmentHistory[]
   readings        Reading[]
   invoices        Invoice[]
   findings        ReconciliationFinding[]
@@ -354,6 +361,20 @@ model MeterStatusHistory {
   changedBy  String?
   changedAt  DateTime    @default(now())
   meter      Meter       @relation(fields: [meterId], references: [id], onDelete: Cascade)
+}
+
+model MeterAssignmentHistory {
+  id          String   @id @default(uuid())
+  meterId     String
+  fromPlaceId String?
+  toPlaceId   String
+  reason      String
+  changedBy   String?
+  changedAt   DateTime @default(now())
+  meter       Meter    @relation(fields: [meterId], references: [id], onDelete: Cascade)
+  fromPlace   Place?   @relation("MeterAssignmentFrom", fields: [fromPlaceId], references: [id])
+  toPlace     Place    @relation("MeterAssignmentTo", fields: [toPlaceId], references: [id])
+  @@index([meterId, changedAt])
 }
 
 model Tariff {
