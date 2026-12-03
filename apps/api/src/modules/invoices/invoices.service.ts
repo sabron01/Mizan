@@ -117,9 +117,11 @@ export class InvoicesService {
   async create(input: InvoiceInput, actorId: string) {
     const meter = await this.prisma.meter.findUnique({
       where: { id: input.meterId, deletedAt: null },
+      include: { place: { select: { categoryId: true } } },
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
+    let lines = input.lines
     if (input.periodId) {
       const period = await this.prisma.billingPeriod.findUnique({
         where: { id: input.periodId },
@@ -132,6 +134,63 @@ export class InvoicesService {
           message: 'Une facture ne peut être créée que dans une période et un exercice ouverts.',
         })
       }
+      const tariff = await this.prisma.tariff.findFirst({
+        where: {
+          categoryId: meter.place.categoryId,
+          exerciseId: period.exerciseId,
+          validFrom: { lte: input.invoiceDate },
+          OR: [{ validTo: null }, { validTo: { gte: input.invoiceDate } }],
+        },
+        orderBy: { validFrom: 'desc' },
+      })
+      if (!tariff) {
+        throw new ConflictException({
+          code: 'TARIFF_NOT_FOUND',
+          message: 'Aucun tarif valide ne correspond à la catégorie et à la date de facture.',
+        })
+      }
+      const waterLine = input.lines.find((line) => line.type === 'water')
+      if (!waterLine) {
+        throw new BadRequestException({
+          code: 'WATER_LINE_REQUIRED',
+          message: 'La facture doit contenir une ligne de consommation d’eau.',
+        })
+      }
+      const quantity = Number(waterLine.quantity)
+      const waterRate = Number(tariff.pricePerM3)
+      const sanitationRate = Number(tariff.sanitationRate)
+      const fixedFee = Number(tariff.fixedFee)
+      lines = [
+        {
+          type: 'water',
+          labelFr: 'Eau',
+          labelAr: 'الماء',
+          quantity,
+          unitPrice: waterRate,
+          position: 0,
+        },
+        ...(sanitationRate > 0
+          ? [{
+              type: 'sanitation' as const,
+              labelFr: 'Assainissement',
+              labelAr: 'التطهير',
+              quantity,
+              unitPrice: sanitationRate,
+              position: 1,
+            }]
+          : []),
+        ...(fixedFee > 0
+          ? [{
+              type: 'fixed' as const,
+              labelFr: 'Redevance fixe',
+              labelAr: 'رسم ثابت',
+              quantity: 1,
+              unitPrice: fixedFee,
+              position: 2,
+            }]
+          : []),
+        ...input.lines.filter((line) => line.type === 'other'),
+      ]
     }
 
     // Validate due date >= invoice date
@@ -143,7 +202,7 @@ export class InvoicesService {
     }
 
     // Compute line amounts and totals
-    const linesWithAmount = input.lines.map((line, idx) => {
+    const linesWithAmount = lines.map((line, idx) => {
       const amount = Number(line.quantity) * Number(line.unitPrice)
       return { ...line, amount, position: line.position ?? idx }
     })

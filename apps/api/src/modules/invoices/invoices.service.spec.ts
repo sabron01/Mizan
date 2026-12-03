@@ -22,6 +22,8 @@ type InvoiceStatusInput = z.infer<typeof invoiceStatusSchema>
 
 const makePrisma = () => ({
   meter: { findUnique: jest.fn(), findFirst: jest.fn() },
+  billingPeriod: { findUnique: jest.fn() },
+  tariff: { findFirst: jest.fn() },
   invoice: {
     findUnique: jest.fn(),
     findFirst: jest.fn(),
@@ -102,6 +104,46 @@ describe('InvoicesService', () => {
                 expect.objectContaining({ type: 'fixed', amount: 2 }),
               ]),
             }),
+          }),
+        }),
+      )
+    })
+
+    it('uses the tariff for the meter category and billing exercise', async () => {
+      jest.mocked(prisma.meter.findUnique).mockResolvedValue({
+        id: 'meter-1',
+        deletedAt: null,
+        place: { categoryId: 'category-1' },
+      } as any)
+      jest.mocked(prisma.billingPeriod.findUnique).mockResolvedValue({
+        id: 'period-1',
+        exerciseId: 'exercise-1',
+        status: 'open',
+        exercise: { status: 'open' },
+      } as any)
+      jest.mocked(prisma.tariff.findFirst).mockResolvedValue({
+        pricePerM3: '1.500',
+        sanitationRate: '0.2000',
+        fixedFee: '2.000',
+      } as any)
+
+      await service.create({ ...input, periodId: 'period-1' } as any, actorId)
+
+      expect(prisma.tariff.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            categoryId: 'category-1',
+            exerciseId: 'exercise-1',
+          }),
+        }),
+      )
+      expect(prisma.invoice.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            waterAmount: 30,
+            sanitationAmount: 4,
+            fixedFees: 2,
+            totalAmount: 36,
           }),
         }),
       )

@@ -230,10 +230,10 @@ Les marges restent planifiées. La présence d'un écran ou d'un modèle de donn
 
 Les sprints 0 à 2 et 5 à 7 sont livrés côté code. Le sprint 3 est en cours : saisie des relevés,
 gestion des périodes et création de factures sont disponibles dans l'interface, avec validation des
-périodes côté API. La grille tarifaire n'est pas encore appliquée automatiquement à la facture. Le
-sprint 4 couvre la validation séparée et le cycle de vie des factures ; le sprint 8 reste en recette
-UAT. Les tests API passent (19 suites, 110 tests) ; les scénarios métier FR/AR et les tests E2E restent
-à exécuter sur l'environnement de recette.
+périodes côté API. Le tarif est appliqué automatiquement selon la catégorie, l'exercice et la date ;
+la consommation reste saisie manuellement. Le sprint 4 couvre la validation séparée et le cycle de vie
+des factures ; le sprint 8 reste en recette UAT. Les tests API passent (20 suites, 113 tests) ; les
+scénarios métier FR/AR et les tests E2E restent à exécuter sur l'environnement de recette.
 
 ---
 

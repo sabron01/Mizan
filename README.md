@@ -140,8 +140,9 @@ API et interface pour les relevés, périodes de facturation et factures :
 - Factures avec calcul automatique (eau, assainissement, fixes, autres), cycle de vie complet,
   séparation créateur/validateur, export CSV et détail avec historique de statut
 
-La recette métier FR/AR reste à réaliser. Dans le formulaire actuel, les tarifs unitaires sont saisis
-manuellement ; l'application automatique de la grille tarifaire reste à compléter.
+La grille tarifaire active est sélectionnée automatiquement selon la catégorie du compteur,
+l'exercice et la date de facture. La consommation reste saisie dans le formulaire ; la recette métier
+FR/AR reste à réaliser.
 
 ### Avancement du sprint 5 — 3 décembre 2026
 

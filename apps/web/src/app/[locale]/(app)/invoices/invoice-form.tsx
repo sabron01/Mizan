@@ -11,37 +11,64 @@ interface PeriodOption {
   code: string
   labelFr: string
   labelAr: string | null
+  exerciseId: string
+}
+
+interface TariffOption {
+  categoryId: string
+  exerciseId: string
+  pricePerM3: string
+  sanitationRate: string
+  fixedFee: string
+  validFrom: string
+  validTo: string | null
 }
 
 export function InvoiceForm({
   locale,
   meters,
   periods,
+  tariffs,
 }: {
   locale: string
   meters: MeterRow[]
   periods: PeriodOption[]
+  tariffs: TariffOption[]
 }) {
   const t = useTranslations('invoices')
   const common = useTranslations('common')
   const action = createInvoiceAction.bind(null, locale)
   const [state, formAction, pending] = useActionState(action, {} as { error?: string })
   const [quantity, setQuantity] = useState('')
-  const [unitPrice, setUnitPrice] = useState('')
-  const [sanitationAmount, setSanitationAmount] = useState('0')
-  const [fixedFee, setFixedFee] = useState('0')
+  const [meterId, setMeterId] = useState('')
+  const [periodId, setPeriodId] = useState('')
+  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10))
+  const tariff = useMemo(() => {
+    const meter = meters.find((item) => item.id === meterId)
+    const period = periods.find((item) => item.id === periodId)
+    if (!meter || !period || !invoiceDate) return null
+    return tariffs
+      .filter((item) =>
+        item.categoryId === meter.place.category.id &&
+        item.exerciseId === period.exerciseId &&
+        item.validFrom.slice(0, 10) <= invoiceDate &&
+        (!item.validTo || item.validTo.slice(0, 10) >= invoiceDate),
+      )
+      .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0] ?? null
+  }, [invoiceDate, meterId, meters, periodId, periods, tariffs])
+  const sanitationAmount = (Number(quantity) || 0) * Number(tariff?.sanitationRate ?? 0)
+  const fixedFee = Number(tariff?.fixedFee ?? 0)
   const total = useMemo(
     () =>
-      (Number(quantity) || 0) * (Number(unitPrice) || 0) +
-      (Number(sanitationAmount) || 0) +
-      (Number(fixedFee) || 0),
-    [quantity, unitPrice, sanitationAmount, fixedFee],
+      (Number(quantity) || 0) * Number(tariff?.pricePerM3 ?? 0) + sanitationAmount + fixedFee,
+    [quantity, tariff, sanitationAmount, fixedFee],
   )
   const errors: Record<string, string> = {
     PERIOD_CLOSED: 'periodClosed',
     INVALID_DUE_DATE: 'invalidDueDate',
     METER_NOT_FOUND: 'meterUnavailable',
     PERIOD_NOT_FOUND: 'periodUnavailable',
+    TARIFF_NOT_FOUND: 'noTariff',
   }
 
   return (
@@ -53,7 +80,7 @@ export function InvoiceForm({
       )}
       <label className="label">
         {t('meter')}
-        <select name="meterId" required defaultValue="" className="input mt-1">
+        <select name="meterId" required value={meterId} onChange={(event) => setMeterId(event.target.value)} className="input mt-1">
           <option value="">{common('choose')}</option>
           {meters.map((meter) => (
             <option key={meter.id} value={meter.id}>
@@ -64,7 +91,7 @@ export function InvoiceForm({
       </label>
       <label className="label">
         {t('period')}
-        <select name="periodId" required defaultValue="" className="input mt-1">
+        <select name="periodId" required value={periodId} onChange={(event) => setPeriodId(event.target.value)} className="input mt-1">
           <option value="">{common('choose')}</option>
           {periods.map((period) => (
             <option key={period.id} value={period.id}>
@@ -75,7 +102,7 @@ export function InvoiceForm({
       </label>
       <label className="label">
         {t('invoiceDate')}
-        <input name="invoiceDate" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className="input mt-1" />
+        <input name="invoiceDate" type="date" required value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} className="input mt-1" />
       </label>
       <label className="label">
         {t('dueDate')}
@@ -96,24 +123,15 @@ export function InvoiceForm({
       </label>
       <label className="label">
         {t('unitPrice')}
-        <input
-          name="unitPrice"
-          type="number"
-          min="0"
-          step="0.001"
-          required
-          value={unitPrice}
-          onChange={(event) => setUnitPrice(event.target.value)}
-          className="input mt-1"
-        />
+        <input name="unitPrice" type="number" value={tariff?.pricePerM3 ?? ''} readOnly className="input mt-1" />
       </label>
       <label className="label">
         {t('sanitationAmount')}
-        <input name="sanitationAmount" type="number" min="0" step="0.001" value={sanitationAmount} onChange={(event) => setSanitationAmount(event.target.value)} className="input mt-1" />
+        <input name="sanitationAmount" type="number" value={sanitationAmount.toFixed(3)} readOnly className="input mt-1" />
       </label>
       <label className="label">
         {t('fixedFee')}
-        <input name="fixedFee" type="number" min="0" step="0.001" value={fixedFee} onChange={(event) => setFixedFee(event.target.value)} className="input mt-1" />
+        <input name="fixedFee" type="number" value={fixedFee.toFixed(3)} readOnly className="input mt-1" />
       </label>
       <label className="label sm:col-span-2">
         {t('sonedeInvoiceNumber')}
@@ -124,11 +142,12 @@ export function InvoiceForm({
         <textarea name="notes" rows={3} maxLength={2000} className="input mt-1" />
       </label>
       <div className="rounded-lg bg-slate-50 p-4 sm:col-span-2">
+        {!tariff && meterId && periodId && <p className="mb-2 text-sm text-rose-700">{t('noTariff')}</p>}
         <p className="text-sm text-slate-500">{t('estimatedTotal')}</p>
         <p className="mt-1 text-xl font-semibold text-slate-900">{formatAmount(total, locale as 'fr' | 'ar')}</p>
       </div>
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0} className="btn-primary">
+        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0 || !tariff} className="btn-primary">
           {pending ? t('saving') : t('submitForVerification')}
         </button>
         {meters.length === 0 && <p className="mt-2 text-sm text-slate-500">{t('noActiveMeters')}</p>}
