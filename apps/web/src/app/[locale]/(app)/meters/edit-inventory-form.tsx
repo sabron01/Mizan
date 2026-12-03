@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { CategoryRow, MeterRow, PlaceRow } from '@/lib/types'
 import { updateMeterAction, updatePlaceAction } from './actions'
@@ -31,6 +31,10 @@ export function EditInventoryForm({
   )
   const place = type === 'place' ? (item as PlaceRow) : undefined
   const meter = type === 'meter' ? (item as MeterRow) : undefined
+
+  useEffect(() => {
+    if (state?.ok) setOpen(false)
+  }, [state])
 
   return (
     <>
