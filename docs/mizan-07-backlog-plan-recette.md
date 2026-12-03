@@ -3,7 +3,7 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
-**État d'exécution au 3 décembre 2026** : sprints 0, 1, 2, 5, 6 et 7 livrés ; sprints 3 et 4 implémentés, recette restante ; sprint 8 (durcissement, performance, UAT) à venir.
+**État d'exécution au 3 décembre 2026** : sprints 0, 1, 2, 5, 6 et 7 livrés ; sprints 3 et 4 implémentés, recette restante ; sprint 8 en cours (durcissement livré, recette UAT à exécuter).
 
 ### État d'exécution
 
@@ -17,8 +17,9 @@
 | 5 | Livré | Assainissement (règles, alertes, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
 | 6 | Livré | Rapports (indicateurs, génération, registre) et correspondances (modèles, courriers liés, envoi). |
 | 7 | Livré | Administration complète (exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes export/contrôle) et cartographie (API `/map`, carte Leaflet, filtres, mise à jour des coordonnées). |
+| 8 | En cours | Durcissement (en-têtes, santé 503, accessibilité) et recette UAT documentée. Tests d'intégration, E2E, performance et sécurité à exécuter sur environnement Docker. |
 
-Les sprints 8 (durcissement, performance, UAT) et les marges restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
+Les marges restent planifiées. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 
 ---
 

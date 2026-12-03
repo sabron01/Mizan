@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common'
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import { Public } from '../../common/decorators/public.decorator'
 import { PrismaService } from '../../prisma/prisma.service'
@@ -21,7 +21,11 @@ export class HealthController {
       await this.prisma.$queryRaw`SELECT 1`
       return { status: 'ok', database: 'up', timestamp: new Date().toISOString() }
     } catch {
-      return { status: 'degraded', database: 'down', timestamp: new Date().toISOString() }
+      throw new ServiceUnavailableException({
+        status: 'degraded',
+        database: 'down',
+        timestamp: new Date().toISOString(),
+      })
     }
   }
 }

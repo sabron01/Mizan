@@ -31,7 +31,8 @@
     "labelAr": "Libell? AR",
     "back": "Retour",
     "unitPrice": "Prix unitaire",
-    "error": "Erreur"
+    "error": "Erreur",
+    "skipToContent": "Aller au contenu principal"
   },
   "sections": {
     "pilotage": "Pilotage",
@@ -59,7 +60,8 @@
     "quality": "Qualité des données",
     "tariffs": "Tarifs",
     "trash": "Corbeille",
-    "backups": "Sauvegardes"
+    "backups": "Sauvegardes",
+    "primary": "Navigation principale"
   },
   "auth": {
     "title": "Connexion",
@@ -585,5 +587,15 @@
     "counts": "Volumes",
     "empty": "Aucun export enregistré.",
     "forbidden": "Vous n'avez pas accès aux sauvegardes."
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
+    "backHome": "Retour au tableau de bord",
+    "errorLabel": "Erreur",
+    "errorTitle": "Une erreur est survenue",
+    "errorText": "L'opération n'a pas pu aboutir. Vous pouvez réessayer ou revenir plus tard.",
+    "reference": "Référence :",
+    "retry": "Réessayer"
   }
 }

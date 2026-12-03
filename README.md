@@ -120,7 +120,7 @@ pnpm infra:prod:down
 | 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
 | 6 | Rapports, documents officiels, correspondances | livré — rapports (synthèse, génération), correspondances (modèles, courriers, envoi), pages FR/AR, tests |
 | 7 | Exercices, corbeille, anomalies, carte | livré — exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes (export/contrôle), carte Leaflet |
-| 8 | Durcissement, performance, UAT | à venir |
+| 8 | Durcissement, performance, UAT | en cours — en-têtes de sécurité, santé 503, accessibilité, recette UAT documentée |
 
 ### Avancement du sprint 2 — 3 décembre 2026
 
@@ -183,6 +183,19 @@ d'intégrité ; la restauration complète d'une base reste une opération d'infr
 (`pg_dump`/`pg_restore`) documentée dans le runbook d'exploitation.
 
 Le sprint 7 est considéré comme livré (code + tests unitaires).
+
+### Avancement du sprint 8 — 3 décembre 2026
+
+Durcissement et préparation de la recette :
+
+- En-têtes de sécurité web (nosniff, frame DENY, referrer, permissions, HSTS et CSP en production)
+- Santé : `GET /health/ready` renvoie 503 lorsque la base est indisponible
+- Accessibilité : lien d'évitement, navigation étiquetée, pages 404 et erreur bilingues
+- Recette : scénarios UAT-01 à UAT-18 consignés dans `docs/mizan-08-recette-uat.md`
+  avec préconditions, étapes et points ouverts
+
+Les tests d'intégration (Testcontainers), E2E (Playwright), performance (k6) et sécurité (ZAP)
+restent à exécuter sur un environnement disposant de Docker.
 
 ### Sécurité — rappel
 

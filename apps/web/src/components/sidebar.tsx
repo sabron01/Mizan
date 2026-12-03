@@ -84,7 +84,7 @@ export function Sidebar({ permissions }: { permissions: string[] }) {
         <Brand />
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+      <nav aria-label={t('primary')} className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {SECTIONS.map((section) => {
           const items = section.items.filter(
             (item) => !item.permission || allowed.has(item.permission),
