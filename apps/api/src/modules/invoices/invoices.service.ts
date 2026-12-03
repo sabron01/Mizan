@@ -271,6 +271,10 @@ export class InvoicesService {
     })
   }
 
+  async submit(id: string, actorId: string) {
+    return this.changeStatus(id, { status: 'to_verify' }, actorId)
+  }
+
   async changeStatus(id: string, input: InvoiceStatusInput, actorId: string) {
     const before = await this.prisma.invoice.findFirst({
       where: { id, deletedAt: null },

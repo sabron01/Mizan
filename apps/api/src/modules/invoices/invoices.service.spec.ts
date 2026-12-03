@@ -125,6 +125,30 @@ describe('InvoicesService', () => {
     })
   })
 
+  describe('submit', () => {
+    it('passe un brouillon en attente de vérification', async () => {
+      jest.mocked(prisma.invoice.findFirst).mockResolvedValue({
+        id: 'inv-1',
+        number: 'FAC-2026-0001',
+        status: 'draft',
+        createdById: 'creator-1',
+        meter: { id: 'meter-1', code: 'M-001' },
+      } as any)
+      jest.mocked(prisma.invoice.update).mockResolvedValue({
+        id: 'inv-1',
+        status: 'to_verify',
+      } as any)
+      jest.mocked(prisma.invoiceStatusHistory.create).mockResolvedValue({})
+      jest.mocked(prisma.auditLog.create).mockResolvedValue({})
+
+      const result = await service.submit('inv-1', 'creator-1')
+      expect(result.status).toBe('to_verify')
+      expect(prisma.invoice.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'to_verify' }) }),
+      )
+    })
+  })
+
   describe('changeStatus', () => {
     const actorId = 'user-1'
     const invoice = {

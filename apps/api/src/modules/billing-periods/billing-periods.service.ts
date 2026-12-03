@@ -63,6 +63,16 @@ export class BillingPeriodsService {
         message: 'La date de fin doit être postérieure à la date de début.',
       })
     }
+    const exercise = await this.prisma.exercise.findUnique({
+      where: { id: input.exerciseId },
+      select: { status: true },
+    })
+    if (exercise?.status !== 'open') {
+      throw new ConflictException({
+        code: 'EXERCISE_CLOSED',
+        message: 'Une période ne peut être créée que dans un exercice ouvert.',
+      })
+    }
     const overlap = await this.prisma.billingPeriod.findFirst({
       where: {
         exerciseId: input.exerciseId,
@@ -102,6 +112,40 @@ export class BillingPeriodsService {
         message: 'Une période clôturée ne peut pas être modifiée.',
       })
     }
+    const startDate = input.startDate ?? before.startDate
+    const endDate = input.endDate ?? before.endDate
+    const exerciseId = input.exerciseId ?? before.exerciseId
+    if (endDate <= startDate) {
+      throw new ConflictException({
+        code: 'INVALID_DATES',
+        message: 'La date de fin doit être postérieure à la date de début.',
+      })
+    }
+    const exercise = await this.prisma.exercise.findUnique({
+      where: { id: exerciseId },
+      select: { status: true },
+    })
+    if (exercise?.status !== 'open') {
+      throw new ConflictException({
+        code: 'EXERCISE_CLOSED',
+        message: 'Une période ne peut être modifiée que dans un exercice ouvert.',
+      })
+    }
+    const overlap = await this.prisma.billingPeriod.findFirst({
+      where: {
+        id: { not: id },
+        exerciseId,
+        startDate: { lte: endDate },
+        endDate: { gte: startDate },
+      },
+      select: { id: true },
+    })
+    if (overlap) {
+      throw new ConflictException({
+        code: 'PERIOD_OVERLAP',
+        message: 'Cette période chevauche une période existante.',
+      })
+    }
     const period = await this.prisma.billingPeriod.update({
       where: { id },
       data: input,
@@ -121,11 +165,19 @@ export class BillingPeriodsService {
   async changeStatus(id: string, input: { status: 'open' | 'closed' }, actorId: string) {
     const before = await this.get(id)
     if (before.status === input.status) return before
+    if (input.status === 'open' && before.exercise.status !== 'open') {
+      throw new ConflictException({
+        code: 'EXERCISE_CLOSED',
+        message: 'Une période ne peut être ouverte que dans un exercice ouvert.',
+      })
+    }
     const period = await this.prisma.billingPeriod.update({
       where: { id },
       data: {
         status: input.status,
-        ...(input.status === 'closed' ? { closedAt: new Date(), closedBy: actorId } : {}),
+        ...(input.status === 'closed'
+          ? { closedAt: new Date(), closedBy: actorId }
+          : { closedAt: null, closedBy: null }),
       },
       include: { exercise: { select: { id: true, year: true, status: true } } },
     })

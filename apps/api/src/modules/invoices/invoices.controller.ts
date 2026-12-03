@@ -79,6 +79,12 @@ export class InvoicesController {
     return this.invoices.remove(id, actor.id)
   }
 
+  @Post(':id/submit')
+  @RequirePermissions('invoices.update')
+  submit(@Param('id') id: string, @CurrentUser() actor: RequestUser) {
+    return this.invoices.submit(id, actor.id)
+  }
+
   @Post(':id/validate')
   @RequirePermissions('invoices.validate')
   changeStatus(
