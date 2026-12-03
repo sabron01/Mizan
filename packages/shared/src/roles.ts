@@ -68,6 +68,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<RoleCode, readonly PermissionCode[
     'roles.read', 'roles.manage',
     'settings.read', 'settings.manage',
     'audit.read', 'backups.manage',
+    'trash.read', 'trash.manage',
     'exercises.read', 'exercises.manage',
     'periods.read', 'periods.manage',
     'categories.read', 'categories.manage',
@@ -86,6 +87,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<RoleCode, readonly PermissionCode[
   ],
   service_manager: [
     'audit.read',
+    'trash.read', 'trash.manage',
     'exercises.read', 'periods.read', 'categories.read', 'tariffs.read',
     'places.read', 'places.delete',
     'meters.read', 'meters.delete',

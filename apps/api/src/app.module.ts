@@ -25,6 +25,9 @@ import { CorrespondencesModule } from './modules/correspondences/correspondences
 import { ReportsModule } from './modules/reports/reports.module'
 import { MapModule } from './modules/map/map.module'
 import { QualityModule } from './modules/quality/quality.module'
+import { TariffsModule } from './modules/tariffs/tariffs.module'
+import { TrashModule } from './modules/trash/trash.module'
+import { BackupsModule } from './modules/backups/backups.module'
 
 @Module({
   imports: [
@@ -54,6 +57,9 @@ import { QualityModule } from './modules/quality/quality.module'
     ReportsModule,
     MapModule,
     QualityModule,
+    TariffsModule,
+    TrashModule,
+    BackupsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

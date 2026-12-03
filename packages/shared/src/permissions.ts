@@ -24,6 +24,8 @@ export const PERMISSION_CATALOG = [
   { code: 'settings.manage', module: 'settings', action: 'manage', labelFr: 'Gérer les paramètres', labelAr: 'إدارة الإعدادات' },
   { code: 'audit.read', module: 'audit', action: 'read', labelFr: "Consulter le journal d'audit", labelAr: 'عرض سجل التدقيق' },
   { code: 'backups.manage', module: 'backups', action: 'manage', labelFr: 'Gérer les sauvegardes', labelAr: 'إدارة النسخ الاحتياطية' },
+  { code: 'trash.read', module: 'trash', action: 'read', labelFr: 'Consulter la corbeille', labelAr: 'عرض سلة المحذوفات' },
+  { code: 'trash.manage', module: 'trash', action: 'manage', labelFr: 'Restaurer et purger la corbeille', labelAr: 'استعادة وتفريغ سلة المحذوفات' },
 
   // Référentiels comptables
   { code: 'exercises.read', module: 'exercises', action: 'read', labelFr: 'Consulter les exercices', labelAr: 'عرض السنوات المالية' },
