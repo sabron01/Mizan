@@ -460,6 +460,17 @@ docker compose -f infra/compose/compose.prod.yaml start api web
 - Vérification des totaux et des dernières factures.
 - Documenter la date, le fichier et l'opérateur.
 
+### 7.3 Export applicatif et contrôle
+
+L'écran **Sauvegardes** (`/backups`) expose un export JSON des données métier (hors mots de passe)
+via `GET /backups/export` et un contrôle de cohérence via `POST /backups/validate` :
+
+1. Télécharger l'instantané JSON depuis l'écran (permission `backups.manage`).
+2. Contrôler le fichier (version, date, compteurs déclarés vs lignes) avant toute manipulation.
+3. Conserver le fichier avec la sauvegarde `pg_dump` ; l'export applicatif ne remplace pas la
+   restauration d'infrastructure de la section 7.2, il sert de sauvegarde logique et de vérification.
+4. Toute export est journalisé (`backup.exported`) dans le journal d'audit.
+
 ---
 
 ## 8. Supervision et logs

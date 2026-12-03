@@ -119,7 +119,7 @@ pnpm infra:prod:down
 | 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
 | 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
 | 6 | Rapports, documents officiels, correspondances | livré — rapports (synthèse, génération), correspondances (modèles, courriers, envoi), pages FR/AR, tests |
-| 7 | Exercices, corbeille, anomalies, carte | en cours — cartographie (API `/map`, carte Leaflet, filtres), reste E12 |
+| 7 | Exercices, corbeille, anomalies, carte | livré — exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes (export/contrôle), carte Leaflet |
 | 8 | Durcissement, performance, UAT | à venir |
 
 ### Avancement du sprint 2 — 3 décembre 2026
@@ -164,13 +164,25 @@ Le sprint 6 est considéré comme livré (code + tests unitaires).
 
 ### Avancement du sprint 7 — 3 décembre 2026
 
-Cartographie (E13) livrée :
+Administration (E12) et cartographie (E13) livrées :
 
-- API `/map/meters` et `/map/places` avec filtres (recherche, catégorie, état) et conversion des coordonnées
-- Page carte interactive (Leaflet + OpenStreetMap) : marqueurs colorés par état, recherche, filtres
-- Mise à jour des coordonnées depuis la fiche compteur (permission `map.update`)
+- Exercices : création, clôture et réouverture contrôlée, avec journal d'audit
+- Tarifs : grille par catégorie/exercice (prix au m³, taux d'assainissement, redevance fixe,
+  période de validité), création, modification et suppression
+- Corbeille : liste des compteurs, lieux, relevés et factures supprimés, restauration et purge tracées
+- Anomalies : rapport des doublons, orphelins, incohérences de factures et traductions manquantes
+- Paramètres : organisation (nom FR/AR, langue, devise), préfixes de numérotation, seuils de
+  rapprochement et sécurité (tentatives, verrouillage)
+- Sauvegardes : export JSON des données métier (sans mots de passe), contrôle de cohérence d'un
+  fichier avant restauration et historique des exports
+- Cartographie : API `/map/meters` et `/map/places`, page Leaflet + OpenStreetMap avec marqueurs
+  colorés par état, recherche et filtres, mise à jour des coordonnées (`map.update`)
 
-Le volet E12 (exercices, corbeille, anomalies, paramètres, tarifs) reste à compléter.
+Procédure de sauvegarde/restauration : l'export JSON sert de sauvegarde logique et de contrôle
+d'intégrité ; la restauration complète d'une base reste une opération d'infrastructure
+(`pg_dump`/`pg_restore`) documentée dans le runbook d'exploitation.
+
+Le sprint 7 est considéré comme livré (code + tests unitaires).
 
 ### Sécurité — rappel
 

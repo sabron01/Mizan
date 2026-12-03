@@ -3,7 +3,7 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
-**État d'exécution au 3 décembre 2026** : sprints 0, 1, 2, 5 et 6 livrés ; sprints 3 et 4 implémentés, recette restante ; sprint 7 en cours (cartographie livrée, volet administration E12 restant).
+**État d'exécution au 3 décembre 2026** : sprints 0, 1, 2, 5, 6 et 7 livrés ; sprints 3 et 4 implémentés, recette restante ; sprint 8 (durcissement, performance, UAT) à venir.
 
 ### État d'exécution
 
@@ -16,7 +16,7 @@
 | 4 | En cours | Validation obligatoire (séparation créateur/validateur), export CSV, détail facture avec historique de statut. Dashboard v1 existant. |
 | 5 | Livré | Assainissement (règles, alertes, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
 | 6 | Livré | Rapports (indicateurs, génération, registre) et correspondances (modèles, courriers liés, envoi). |
-| 7 | En cours | Cartographie livrée (API `/map`, carte Leaflet, filtres, mise à jour des coordonnées). Reste E12 : exercices, corbeille, anomalies, paramètres, tarifs. |
+| 7 | Livré | Administration complète (exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes export/contrôle) et cartographie (API `/map`, carte Leaflet, filtres, mise à jour des coordonnées). |
 
 Les sprints 8 (durcissement, performance, UAT) et les marges restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 
