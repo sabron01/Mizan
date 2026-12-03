@@ -55,7 +55,8 @@
     "settings": "الإعدادات",
     "periods": "???????",
     "readings": "????????",
-    "exercises": "السنوات المالية"
+    "exercises": "السنوات المالية",
+    "quality": "جودة البيانات"
   },
   "auth": {
     "title": "تسجيل الدخول",
@@ -496,5 +497,27 @@
     "save": "حفظ",
     "saved": "تم حفظ الإعدادات.",
     "unavailable": "الإعدادات غير متاحة."
+  },
+  "quality": {
+    "title": "جودة البيانات",
+    "subtitle": "التكرارات، السجلات اليتيمة، التناقضات والترجمات الناقصة",
+    "duplicates": "التكرارات",
+    "orphans": "السجلات اليتيمة",
+    "inconsistencies": "التناقضات",
+    "missingTranslations": "الترجمات الناقصة",
+    "empty": "لم يتم اكتشاف أي خلل.",
+    "unavailable": "تقرير الجودة غير متاح.",
+    "generatedAt": "تم إنشاء التقرير في",
+    "type_invoice_sonede_duplicate": "رقم الشركة مكرر",
+    "type_invoice_without_lines": "فاتورة بدون سطور",
+    "type_negative_reading": "قراءة سلبية",
+    "type_invoice_total_mismatch": "إجمالي غير متناسق",
+    "type_invoice_overpaid": "فاتورة مدفوعة أكثر من اللازم",
+    "type_invoice_due_before_date": "تاريخ استحقاق غير متناسق",
+    "type_place_without_meters": "موقع بدون عداد",
+    "type_meter_without_readings": "عداد بدون قراءة",
+    "type_place_missing_ar": "اسم عربي ناقص",
+    "type_rule_missing_ar": "قاعدة غير مترجمة",
+    "type_template_missing_ar": "قالب غير مترجم"
   }
 }

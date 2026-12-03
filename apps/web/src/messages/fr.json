@@ -55,7 +55,8 @@
     "settings": "Paramètres",
     "periods": "P?riodes",
     "readings": "Relev?s",
-    "exercises": "Exercices"
+    "exercises": "Exercices",
+    "quality": "Qualité des données"
   },
   "auth": {
     "title": "Connexion",
@@ -496,5 +497,27 @@
     "save": "Enregistrer",
     "saved": "Paramètres enregistrés.",
     "unavailable": "Les paramètres sont indisponibles."
+  },
+  "quality": {
+    "title": "Qualité des données",
+    "subtitle": "Doublons, orphelins, incohérences et traductions manquantes",
+    "duplicates": "Doublons",
+    "orphans": "Orphelins",
+    "inconsistencies": "Incohérences",
+    "missingTranslations": "Traductions manquantes",
+    "empty": "Aucune anomalie détectée.",
+    "unavailable": "Le rapport de qualité est indisponible.",
+    "generatedAt": "Rapport généré le",
+    "type_invoice_sonede_duplicate": "N° SONEDE en double",
+    "type_invoice_without_lines": "Facture sans ligne",
+    "type_negative_reading": "Relevé négatif",
+    "type_invoice_total_mismatch": "Total incohérent",
+    "type_invoice_overpaid": "Facture surpayée",
+    "type_invoice_due_before_date": "Échéance incohérente",
+    "type_place_without_meters": "Lieu sans compteur",
+    "type_meter_without_readings": "Compteur sans relevé",
+    "type_place_missing_ar": "Nom arabe manquant",
+    "type_rule_missing_ar": "Règle non traduite",
+    "type_template_missing_ar": "Modèle non traduit"
   }
 }

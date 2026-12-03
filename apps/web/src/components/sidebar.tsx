@@ -62,6 +62,7 @@ const SECTIONS: NavSection[] = [
       { href: '/users', labelKey: 'users', icon: 'users', permission: 'users.read' },
       { href: '/roles', labelKey: 'roles', icon: 'shield', permission: 'roles.read' },
       { href: '/exercises', labelKey: 'exercises', icon: 'clock', permission: 'exercises.read' },
+      { href: '/quality', labelKey: 'quality', icon: 'alert', permission: 'settings.read' },
       { href: '/audit', labelKey: 'audit', icon: 'history', permission: 'audit.read' },
       { href: '/settings', labelKey: 'settings', icon: 'settings', permission: 'settings.read' },
     ],

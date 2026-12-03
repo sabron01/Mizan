@@ -24,6 +24,7 @@ import { ReconciliationModule } from './modules/reconciliation/reconciliation.mo
 import { CorrespondencesModule } from './modules/correspondences/correspondences.module'
 import { ReportsModule } from './modules/reports/reports.module'
 import { MapModule } from './modules/map/map.module'
+import { QualityModule } from './modules/quality/quality.module'
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { MapModule } from './modules/map/map.module'
     CorrespondencesModule,
     ReportsModule,
     MapModule,
+    QualityModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
