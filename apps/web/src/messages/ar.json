@@ -54,7 +54,8 @@
     "audit": "سجل التدقيق",
     "settings": "الإعدادات",
     "periods": "???????",
-    "readings": "????????"
+    "readings": "????????",
+    "exercises": "السنوات المالية"
   },
   "auth": {
     "title": "تسجيل الدخول",
@@ -455,5 +456,45 @@
     "markers": "العلامات",
     "empty": "لا توجد عدادات محددة الموقع لهذه المعايير.",
     "unavailable": "الخريطة غير متاحة حاليا."
+  },
+  "exercises": {
+    "title": "السنوات المالية",
+    "subtitle": "{count} سنة مالية",
+    "new": "سنة مالية جديدة",
+    "year": "السنة",
+    "label": "التسمية",
+    "status": "الحالة",
+    "status_open": "مفتوحة",
+    "status_closed": "مغلقة",
+    "openedAt": "تاريخ الفتح",
+    "closedAt": "تاريخ الإغلاق",
+    "periods": "الفترات",
+    "actions": "إجراءات",
+    "close": "إغلاق",
+    "reopen": "إعادة الفتح",
+    "empty": "لا توجد سنوات مالية مسجلة.",
+    "unavailable": "السنوات المالية غير متاحة."
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "المؤسسة، البادئات، المطابقة والأمان",
+    "organization": "المؤسسة",
+    "nameFr": "الاسم (بالفرنسية)",
+    "nameAr": "الاسم (بالعربية)",
+    "defaultLocale": "اللغة الافتراضية",
+    "currency": "العملة",
+    "prefixes": "بادئات الترقيم",
+    "invoicePrefix": "بادئة الفواتير",
+    "correspondencePrefix": "بادئة المراسلات",
+    "documentPrefix": "بادئة الوثائق",
+    "reconciliation": "المطابقة",
+    "thresholdAmount": "حد الأهمية (د.ت)",
+    "defaultUnitPrice": "سعر الوحدة الافتراضي (د.ت/م³)",
+    "security": "الأمان",
+    "maxFailedLogins": "الحد الأقصى لمحاولات الدخول",
+    "lockMinutes": "مدة القفل (دقائق)",
+    "save": "حفظ",
+    "saved": "تم حفظ الإعدادات.",
+    "unavailable": "الإعدادات غير متاحة."
   }
 }

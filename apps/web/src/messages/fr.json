@@ -54,7 +54,8 @@
     "audit": "Journal d'audit",
     "settings": "Paramètres",
     "periods": "P?riodes",
-    "readings": "Relev?s"
+    "readings": "Relev?s",
+    "exercises": "Exercices"
   },
   "auth": {
     "title": "Connexion",
@@ -455,5 +456,45 @@
     "markers": "Marqueurs",
     "empty": "Aucun compteur géolocalisé pour ces filtres.",
     "unavailable": "La carte est indisponible pour le moment."
+  },
+  "exercises": {
+    "title": "Exercices",
+    "subtitle": "{count} exercice(s)",
+    "new": "Nouvel exercice",
+    "year": "Année",
+    "label": "Libellé",
+    "status": "État",
+    "status_open": "Ouvert",
+    "status_closed": "Clôturé",
+    "openedAt": "Ouvert le",
+    "closedAt": "Clôturé le",
+    "periods": "Périodes",
+    "actions": "Actions",
+    "close": "Clôturer",
+    "reopen": "Réouvrir",
+    "empty": "Aucun exercice enregistré.",
+    "unavailable": "Les exercices sont indisponibles."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Organisation, préfixes, rapprochement et sécurité",
+    "organization": "Organisation",
+    "nameFr": "Nom (français)",
+    "nameAr": "Nom (arabe)",
+    "defaultLocale": "Langue par défaut",
+    "currency": "Devise",
+    "prefixes": "Préfixes de numérotation",
+    "invoicePrefix": "Préfixe factures",
+    "correspondencePrefix": "Préfixe correspondances",
+    "documentPrefix": "Préfixe documents",
+    "reconciliation": "Rapprochement",
+    "thresholdAmount": "Seuil de matérialité (DT)",
+    "defaultUnitPrice": "Prix unitaire par défaut (DT/m³)",
+    "security": "Sécurité",
+    "maxFailedLogins": "Tentatives de connexion maximales",
+    "lockMinutes": "Durée de verrouillage (minutes)",
+    "save": "Enregistrer",
+    "saved": "Paramètres enregistrés.",
+    "unavailable": "Les paramètres sont indisponibles."
   }
 }
