@@ -447,5 +447,13 @@
     "sanitationAlerts": "Alertes d'assainissement",
     "reconciliationFindings": "Écarts de rapprochement",
     "unavailable": "Les rapports sont indisponibles."
+  },
+  "map": {
+    "title": "Cartographie",
+    "subtitle": "{count} compteur(s) géolocalisé(s)",
+    "unverified": "Position non vérifiée",
+    "markers": "Marqueurs",
+    "empty": "Aucun compteur géolocalisé pour ces filtres.",
+    "unavailable": "La carte est indisponible pour le moment."
   }
 }

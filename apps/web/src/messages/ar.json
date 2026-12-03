@@ -447,5 +447,13 @@
     "sanitationAlerts": "تنبيهات التطهير",
     "reconciliationFindings": "فروقات المطابقة",
     "unavailable": "التقارير غير متاحة."
+  },
+  "map": {
+    "title": "الخريطة",
+    "subtitle": "{count} عداد محدد الموقع",
+    "unverified": "موقع غير محقق",
+    "markers": "العلامات",
+    "empty": "لا توجد عدادات محددة الموقع لهذه المعايير.",
+    "unavailable": "الخريطة غير متاحة حاليا."
   }
 }

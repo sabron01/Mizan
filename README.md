@@ -118,9 +118,8 @@ pnpm infra:prod:down
 | 3 | Relevés, périodes, création de factures | en cours — API relevés/périodes/factures, export CSV, détail, validation séparée |
 | 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
 | 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
-| 6 | Rapports, documents officiels, correspondances | en cours — module correspondances (E11) implémenté (API, interface, tests) |
-| 6 | Rapports, documents officiels, correspondances | à venir |
-| 7 | Exercices, corbeille, anomalies, carte | à venir |
+| 6 | Rapports, documents officiels, correspondances | livré — rapports (synthèse, génération), correspondances (modèles, courriers, envoi), pages FR/AR, tests |
+| 7 | Exercices, corbeille, anomalies, carte | en cours — cartographie (API `/map`, carte Leaflet, filtres), reste E12 |
 | 8 | Durcissement, performance, UAT | à venir |
 
 ### Avancement du sprint 2 — 3 décembre 2026
@@ -151,6 +150,27 @@ Module assainissement (E7) et rapprochement (E8) livrés côté API et interface
   seuil de matérialité, validation, régularisation et réclamation d'écarts
 
 Le sprint 5 est considéré comme livré (code + tests unitaires).
+
+### Avancement du sprint 6 — 3 décembre 2026
+
+Modules rapports (E10) et correspondances (E11) livrés côté API et interface :
+
+- Rapports : indicateurs de synthèse (factures, volumes, assainissement, rapprochement), génération
+  d'un document numéroté dans le registre, page FR/AR avec bouton de génération
+- Correspondances : modèles bilingues FR/AR, création de courriers liés à un compteur/facture/alerte/écart,
+  envoi avec événement et journal d'audit, pages liste/détail/nouveau
+
+Le sprint 6 est considéré comme livré (code + tests unitaires).
+
+### Avancement du sprint 7 — 3 décembre 2026
+
+Cartographie (E13) livrée :
+
+- API `/map/meters` et `/map/places` avec filtres (recherche, catégorie, état) et conversion des coordonnées
+- Page carte interactive (Leaflet + OpenStreetMap) : marqueurs colorés par état, recherche, filtres
+- Mise à jour des coordonnées depuis la fiche compteur (permission `map.update`)
+
+Le volet E12 (exercices, corbeille, anomalies, paramètres, tarifs) reste à compléter.
 
 ### Sécurité — rappel
 

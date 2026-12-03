@@ -23,6 +23,7 @@ import { SanitationModule } from './modules/sanitation/sanitation.module'
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module'
 import { CorrespondencesModule } from './modules/correspondences/correspondences.module'
 import { ReportsModule } from './modules/reports/reports.module'
+import { MapModule } from './modules/map/map.module'
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ReportsModule } from './modules/reports/reports.module'
     ReconciliationModule,
     CorrespondencesModule,
     ReportsModule,
+    MapModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
