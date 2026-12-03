@@ -87,6 +87,7 @@ export class ReadingsService {
       where: { id: input.meterId, deletedAt: null },
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
+    if (input.periodId) await this.ensureOpenPeriod(input.periodId, input.readingDate)
 
     let quantity: number | null = null
     if (
@@ -168,6 +169,10 @@ export class ReadingsService {
       include: { meter: true },
     })
     if (!before) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Relevé introuvable.' })
+
+    const periodId = input.periodId === undefined ? before.periodId : input.periodId
+    const readingDate = input.readingDate ?? before.readingDate
+    if (periodId) await this.ensureOpenPeriod(periodId, readingDate)
 
     let quantity: number | undefined = undefined
     if (input.previousIndex !== undefined || input.currentIndex !== undefined) {
@@ -290,6 +295,25 @@ export class ReadingsService {
     }
 
     return inconsistencies
+  }
+
+  private async ensureOpenPeriod(periodId: string, readingDate: Date) {
+    const period = await this.prisma.billingPeriod.findUnique({ where: { id: periodId } })
+    if (!period) {
+      throw new NotFoundException({ code: 'PERIOD_NOT_FOUND', message: 'Période introuvable.' })
+    }
+    if (period.status !== 'open') {
+      throw new ConflictException({
+        code: 'PERIOD_CLOSED',
+        message: 'Un relevé ne peut être rattaché qu’à une période ouverte.',
+      })
+    }
+    if (readingDate < period.startDate || readingDate > period.endDate) {
+      throw new BadRequestException({
+        code: 'READING_OUTSIDE_PERIOD',
+        message: 'La date du relevé doit être comprise dans la période sélectionnée.',
+      })
+    }
   }
 
   private readingSnapshot(reading: {

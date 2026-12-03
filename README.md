@@ -134,11 +134,14 @@ est considéré comme livré (code + tests unitaires).
 
 API et interface pour les relevés, périodes de facturation et factures :
 - Saisie de relevés avec détection d'incohérences (index décroissant, quantité nulle)
-- Périodes de facturation avec ouverture/clôture et validation de chevauchement
+- Formulaires bilingues de création de relevés et de factures ; périodes créables, modifiables,
+  clôturables et rouvrables
+- Contrôles API des chevauchements, dates, périodes et exercices clôturés
 - Factures avec calcul automatique (eau, assainissement, fixes, autres), cycle de vie complet,
   séparation créateur/validateur, export CSV et détail avec historique de statut
 
-La recette métier FR/AR reste à réaliser.
+La recette métier FR/AR reste à réaliser. Dans le formulaire actuel, les tarifs unitaires sont saisis
+manuellement ; l'application automatique de la grille tarifaire reste à compléter.
 
 ### Avancement du sprint 5 — 3 décembre 2026
 

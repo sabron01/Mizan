@@ -99,15 +99,20 @@
 
 ---
 
-## 7. Avancement du développement — 2 décembre 2026
+## 7. Avancement du développement — 3 décembre 2026
 
 | Sprint | État | Éléments présents dans le dépôt |
 |---|---|---|
 | 0 — Socle | Livré | Monorepo pnpm/Turborepo, Docker Compose, schéma Prisma, migrations et seed. |
 | 1 — Authentification et RBAC | Livré | Connexion et sessions, rôles/permissions, comptes, audit, tableau de bord, interface FR/AR. |
-| 2 — Référentiels et i18n | En cours | API et interface bilingue de recherche, création et modification ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette métier FR/AR restante. |
-| 3 — Relevés et facturation initiale | À venir | Saisie des relevés, gestion des périodes et création/calcul des factures. |
+| 2 — Référentiels et i18n | Livré | API et interface bilingue de recherche, création et modification ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette métier FR/AR restante. |
+| 3 — Relevés et facturation initiale | En cours | Création des relevés et factures, périodes créables/modifiables/clôturables, validations de cohérence sur dates et périodes. Recette métier restante ; le tarif de facture est encore saisi manuellement. |
+| 4 — Validation et cycle de vie | En cours | Séparation créateur/validateur, soumission à vérification, validation, détail facture et export CSV. Recette métier restante. |
+| 5 — Assainissement et rapprochement | Livré | API, règles, alertes, totaux et écarts ; pages FR/AR et actions. |
+| 6 — Rapports et correspondances | Livré | Rapports bilingues et registre ; modèles, courriers, événements et audit. |
+| 7 — Administration et carte | Livré | Exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes et carte. |
+| 8 — Durcissement et UAT | En cours | En-têtes, santé, accessibilité et plan de recette documenté ; scénarios UAT encore à exécuter. |
 
-Les principales fonctions de référentiel prévues au sprint 2 sont maintenant présentes. La recette métier FR/AR reste à faire avant de considérer le sprint terminé. Les sprints suivants et leur périmètre restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
+Les parcours de relevé et de facture sont maintenant accessibles depuis l'interface, avec contrôle des périodes côté API. Les états ci-dessus décrivent les fonctions présentes dans le dépôt ; ils ne valent pas validation de recette métier. Les sprints et critères de sortie restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
 
-Les états ci-dessus décrivent les fonctions présentes dans le dépôt ; ils ne valent pas validation de recette métier. Les vérifications TypeScript de l'API et du web passent au 2 décembre 2026.
+La vérification TypeScript et les tests API passent au 3 décembre 2026 (19 suites, 110 tests). Le paquet web ne contient pas encore de tests automatisés.

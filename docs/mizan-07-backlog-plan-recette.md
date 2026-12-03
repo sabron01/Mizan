@@ -226,6 +226,15 @@ Les marges restent planifiées. La présence d'un écran ou d'un modèle de donn
 - **M4 (fin Sprint 8)** : version candidate prête pour UAT.
 - **M5** : mise en production.
 
+### État d'avancement — 3 décembre 2026
+
+Les sprints 0 à 2 et 5 à 7 sont livrés côté code. Le sprint 3 est en cours : saisie des relevés,
+gestion des périodes et création de factures sont disponibles dans l'interface, avec validation des
+périodes côté API. La grille tarifaire n'est pas encore appliquée automatiquement à la facture. Le
+sprint 4 couvre la validation séparée et le cycle de vie des factures ; le sprint 8 reste en recette
+UAT. Les tests API passent (19 suites, 110 tests) ; les scénarios métier FR/AR et les tests E2E restent
+à exécuter sur l'environnement de recette.
+
 ---
 
 ## 4. Definition of Ready

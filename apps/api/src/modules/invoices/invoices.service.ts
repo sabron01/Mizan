@@ -120,6 +120,20 @@ export class InvoicesService {
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
+    if (input.periodId) {
+      const period = await this.prisma.billingPeriod.findUnique({
+        where: { id: input.periodId },
+        include: { exercise: { select: { status: true } } },
+      })
+      if (!period) throw new NotFoundException({ code: 'PERIOD_NOT_FOUND', message: 'Période introuvable.' })
+      if (period.status !== 'open' || period.exercise.status !== 'open') {
+        throw new ConflictException({
+          code: 'PERIOD_CLOSED',
+          message: 'Une facture ne peut être créée que dans une période et un exercice ouverts.',
+        })
+      }
+    }
+
     // Validate due date >= invoice date
     if (input.dueDate && input.dueDate < input.invoiceDate) {
       throw new BadRequestException({
