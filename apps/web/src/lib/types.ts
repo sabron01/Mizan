@@ -127,6 +127,19 @@ export interface Paginated<T> {
   meta: { page: number; pageSize: number; total: number; totalPages: number }
 }
 
+export interface CorrespondenceTemplateRow {
+  id: string
+  code: string
+  labelFr: string
+  labelAr: string | null
+  subjectFr: string
+  subjectAr: string | null
+  bodyFr: string
+  bodyAr: string | null
+  attachmentType: string | null
+  isActive: boolean
+}
+
 export interface AuditRow {
   id: number
   action: string

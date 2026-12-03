@@ -411,5 +411,27 @@
     "regularizeError": "Échec de la régularisation.",
     "claimConfirm": "Confirmer la réclamation ?",
     "regularizeConfirm": "Confirmer la régularisation ?"
+  },
+  "correspondence": {
+    "title": "Correspondances",
+    "subtitle": "{count} correspondance(s)",
+    "new": "Nouvelle correspondance",
+    "status": "État",
+    "actions": "Actions",
+    "view": "Voir",
+    "send": "Envoyer",
+    "sent": "Envoyée",
+    "draft": "Brouillon",
+    "recipient": "Destinataire",
+    "subject": "Objet",
+    "date": "Date",
+    "responseDue": "Réponse attendue",
+    "template": "Modèle",
+    "fromTemplate": "Générée depuis un modèle",
+    "empty": "Aucune correspondance enregistrée.",
+    "unavailable": "Les correspondances sont indisponibles.",
+    "reference": "Réf.",
+    "amount": "Montant",
+    "body": "Corps"
   }
 }

@@ -16,7 +16,7 @@
 | 4 | En cours | Validation obligatoire (séparation créateur/validateur), export CSV, détail facture avec historique de statut. Dashboard v1 existant. |
 | 5 | Implémenté | Assainissement (règles, alertes, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
 
-Les sprints 5 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
+Les sprints 6 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 
 ---
 

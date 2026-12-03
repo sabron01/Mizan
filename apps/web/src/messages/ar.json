@@ -411,5 +411,27 @@
     "regularizeError": "فشل التصحيح.",
     "claimConfirm": "تأكيد المطالبة؟",
     "regularizeConfirm": "تأكيد التصحيح؟"
+  },
+  "correspondence": {
+    "title": "المراسلات",
+    "subtitle": "{count} مراسلة",
+    "new": "مراسلة جديدة",
+    "status": "الحالة",
+    "actions": "إجراءات",
+    "view": "عرض",
+    "send": "إرسال",
+    "sent": "مرسلة",
+    "draft": "مسودة",
+    "recipient": "المستلم",
+    "subject": "الموضوع",
+    "date": "التاريخ",
+    "responseDue": "الرد المتوقع",
+    "template": "القالب",
+    "fromTemplate": "تم إنشاؤها من قالب",
+    "empty": "لا توجد مراسلات مسجلة.",
+    "unavailable": "المراسلات غير متاحة.",
+    "reference": "المرجع",
+    "amount": "المبلغ",
+    "body": "الجسم"
   }
 }

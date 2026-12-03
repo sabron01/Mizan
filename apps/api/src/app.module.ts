@@ -21,6 +21,7 @@ import { ReadingsModule } from './modules/readings/readings.module'
 import { InvoicesModule } from './modules/invoices/invoices.module'
 import { SanitationModule } from './modules/sanitation/sanitation.module'
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module'
+import { CorrespondencesModule } from './modules/correspondences/correspondences.module'
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { ReconciliationModule } from './modules/reconciliation/reconciliation.mo
     InvoicesModule,
     SanitationModule,
     ReconciliationModule,
+    CorrespondencesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

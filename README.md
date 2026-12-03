@@ -118,6 +118,7 @@ pnpm infra:prod:down
 | 3 | Relevés, périodes, création de factures | en cours — API relevés/périodes/factures, export CSV, détail, validation séparée |
 | 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
 | 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
+| 6 | Rapports, documents officiels, correspondances | en cours — module correspondances (E11) implémenté (API, interface, tests) |
 | 6 | Rapports, documents officiels, correspondances | à venir |
 | 7 | Exercices, corbeille, anomalies, carte | à venir |
 | 8 | Durcissement, performance, UAT | à venir |
