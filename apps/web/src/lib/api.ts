@@ -51,6 +51,20 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   return request<T>(path, init, token)
 }
 
+/** Appel authentifié brut (téléchargements CSV, PDF) : renvoie la réponse non parsée. */
+export async function apiFetchResponse(path: string, init: RequestInit = {}): Promise<Response> {
+  const store = await cookies()
+  const token = store.get(ACCESS_COOKIE)?.value
+  return fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(init.headers as Record<string, string> | undefined),
+    },
+    cache: 'no-store',
+  })
+}
+
 /** Appel public (connexion, rafraîchissement). */
 export async function apiFetchPublic<T>(path: string, init: RequestInit = {}): Promise<T> {
   return request<T>(path, init)

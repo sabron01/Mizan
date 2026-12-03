@@ -5,6 +5,10 @@ import { HeaderBar } from '@/components/header-bar'
 import { Sidebar } from '@/components/sidebar'
 import { getCurrentUser } from '@/lib/current-user'
 
+// Toutes les pages authentifiées dépendent de la session et des données live :
+// elles ne doivent jamais être prérendues statiquement.
+export const dynamic = 'force-dynamic'
+
 export default async function AppLayout({
   children,
   params,

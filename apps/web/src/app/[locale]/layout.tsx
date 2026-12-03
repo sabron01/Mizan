@@ -12,6 +12,9 @@ export const metadata: Metadata = {
     "Plateforme de gestion des compteurs d'eau, des factures et des redevances d'assainissement de la municipalité de Tataouine.",
 }
 
+// Les pages dépendent de la session (cookies) et de données live : pas de prérendu statique.
+export const dynamic = 'force-dynamic'
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }

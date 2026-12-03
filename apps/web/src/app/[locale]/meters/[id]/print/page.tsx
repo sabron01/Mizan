@@ -4,6 +4,8 @@ import { formatAmount, formatDate, formatQuantity, type Locale } from '@mizan/sh
 import { apiFetch } from '@/lib/api'
 import { PrintButton } from './print-button'
 
+export const dynamic = 'force-dynamic'
+
 interface MeterSheet {
   id: string
   code: string

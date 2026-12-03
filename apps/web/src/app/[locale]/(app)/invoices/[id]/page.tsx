@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/current-user'
 import type { Locale } from '@mizan/shared'
 import { formatAmount, formatDate } from '@mizan/shared'
 import { Link } from '@/i18n/navigation'
+import { InvoiceValidateButton } from '../invoice-validate-button'
 
 interface InvoiceDetail {
   id: string
@@ -69,7 +70,6 @@ export default async function InvoiceDetailPage({
   if (!invoice) return <div className="card py-12 text-center">{tCommon('empty')}</div>
 
   const outstanding = Number(invoice.totalAmount) - Number(invoice.paidAmount)
-  const canEdit = invoice.status === 'draft'
 
   return (
     <div className="space-y-5">
@@ -95,28 +95,8 @@ export default async function InvoiceDetailPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {canEdit && (
-            <Link
-              href={`/${locale}/invoices/${id}/edit`}
-              className="btn-ghost"
-            >
-              {tCommon('edit')}
-            </Link>
-          )}
           {canValidate && invoice.status === 'to_verify' && (
-            <button
-              onClick={() => {
-                if (
-                  window.confirm(t('confirmValidate'))
-                ) {
-                  // Navigation handled by form action in a real implementation
-                  alert(t('validateReason'))
-                }
-              }}
-              className="btn-primary"
-            >
-              {t('validate')}
-            </button>
+            <InvoiceValidateButton locale={locale} id={id} className="btn-primary" />
           )}
         </div>
       </div>
