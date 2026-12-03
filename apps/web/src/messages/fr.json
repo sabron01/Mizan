@@ -433,5 +433,19 @@
     "reference": "Réf.",
     "amount": "Montant",
     "body": "Corps"
+  },
+  "reports": {
+    "title": "Rapports",
+    "subtitle": "Vue synthèse des indicateurs",
+    "generate": "Générer le rapport",
+    "kpis": "Indicateurs",
+    "invoices": "Factures",
+    "invoicesTotal": "Total facturé",
+    "invoicesOutstanding": "Impayés",
+    "quantity": "Volume (m³)",
+    "sanitationAmount": "Montant assainissement",
+    "sanitationAlerts": "Alertes d'assainissement",
+    "reconciliationFindings": "Écarts de rapprochement",
+    "unavailable": "Les rapports sont indisponibles."
   }
 }

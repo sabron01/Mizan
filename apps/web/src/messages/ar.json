@@ -433,5 +433,19 @@
     "reference": "المرجع",
     "amount": "المبلغ",
     "body": "الجسم"
+  },
+  "reports": {
+    "title": "التقارير",
+    "subtitle": "نظرة عامة لمؤشرات الأداء",
+    "generate": "إنشاء التقرير",
+    "kpis": "المؤشرات",
+    "invoices": "الفواتير",
+    "invoicesTotal": "إجمالي الفواتير",
+    "invoicesOutstanding": "الغير مدفوع",
+    "quantity": "الحجم (م³)",
+    "sanitationAmount": "مبلغ التطهير",
+    "sanitationAlerts": "تنبيهات التطهير",
+    "reconciliationFindings": "فروقات المطابقة",
+    "unavailable": "التقارير غير متاحة."
   }
 }

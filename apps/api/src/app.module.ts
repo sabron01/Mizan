@@ -22,6 +22,7 @@ import { InvoicesModule } from './modules/invoices/invoices.module'
 import { SanitationModule } from './modules/sanitation/sanitation.module'
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module'
 import { CorrespondencesModule } from './modules/correspondences/correspondences.module'
+import { ReportsModule } from './modules/reports/reports.module'
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { CorrespondencesModule } from './modules/correspondences/correspondences
     SanitationModule,
     ReconciliationModule,
     CorrespondencesModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
