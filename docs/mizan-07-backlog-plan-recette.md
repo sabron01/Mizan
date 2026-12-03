@@ -3,7 +3,7 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
-**État d'exécution au 3 décembre 2026** : sprints 0, 1 et 2 livrés ; sprint 3 implémenté, recette restante ; sprint 4 en cours (validation séparée, export CSV, détail facture).
+**État d'exécution au 3 décembre 2026** : sprints 0, 1 et 2 livrés ; sprint 3 implémenté, recette restante ; sprint 4 en cours (validation séparée, export CSV, détail facture) ; sprint 5 implémenté (assainissement, rapprochement).
 
 ### État d'exécution
 
@@ -14,6 +14,7 @@
 | 2 | Livré | API et interface bilingue : recherche, filtres, création et édition ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. |
 | 3 | En cours | Relevés (saisie, incohérences), périodes de facturation, factures (création, calcul, cycle de vie, export CSV, détail). Recette métier FR/AR restante. |
 | 4 | En cours | Validation obligatoire (séparation créateur/validateur), export CSV, détail facture avec historique de statut. Dashboard v1 existant. |
+| 5 | Implémenté | Assainissement (règles, alertes, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
 
 Les sprints 5 à 8 restent planifiés. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 

@@ -1,5 +1,141 @@
-import { ModulePlaceholder } from '@/components/module-placeholder'
+import { getTranslations } from 'next-intl/server'
+import { apiFetch } from '@/lib/api'
+import { getCurrentUser } from '@/lib/current-user'
+import type { Paginated } from '@/lib/types'
+import { formatAmount } from '@mizan/shared'
+import { Link } from '@/i18n/navigation'
+import { ReconciliationFindingAction } from './reconciliation-status-action'
 
-export default function ReconciliationPage() {
-  return <ModulePlaceholder icon="scale" />
+interface ReconciliationFindingRow {
+  id: string
+  meterId: string
+  meter: { id: string; code: string; sonedeNumber: string | null }
+  periodId: string | null
+  readingId: string | null
+  billedQuantity: number
+  actualQuantity: number
+  quantityGap: number
+  unitPrice: number
+  amountGap: number
+  status: string
+  resolutionType: string | null
+  resolutionRef: string | null
+  validatedById: string | null
+  notes: string | null
+  createdAt: string
+}
+
+export default async function ReconciliationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ status?: string; q?: string }>
+}) {
+  const { locale } = await params
+  const filters = await searchParams
+  const l = locale as 'fr' | 'ar'
+  const t = await getTranslations('reconciliation')
+  const tCommon = await getTranslations('common')
+  const user = await getCurrentUser()
+  const canUpdate = user?.permissions.includes('reconciliation.update') ?? false
+  const canValidate = user?.permissions.includes('reconciliation.validate') ?? false
+
+  const status = filters.status ?? undefined
+  const query = new URLSearchParams({ pageSize: '100' })
+  if (status) query.set('status', status)
+  if (filters.q?.trim()) query.set('q', filters.q.trim())
+
+  const findings = await apiFetch<Paginated<ReconciliationFindingRow>>(
+    `/reconciliation?${query}`,
+  ).catch(() => null)
+  const rows = findings?.data ?? []
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900">{t('title')}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t('subtitle', { count: rows.length })}</p>
+        </div>
+      </div>
+
+      {!findings ? (
+        <div className="card py-12 text-center text-sm text-slate-500">{t('unavailable')}</div>
+      ) : rows.length === 0 ? (
+        <div className="card flex flex-col items-center gap-3 py-16 text-center">
+          <p className="text-sm text-slate-500">{t('empty')}</p>
+        </div>
+      ) : (
+        <div className="card overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th className="th">{t('meter')}</th>
+                  <th className="th">{t('period')}</th>
+                  <th className="th text-end">{t('billed')}</th>
+                  <th className="th text-end">{t('actual')}</th>
+                  <th className="th text-end">{t('gap')}</th>
+                  <th className="th text-end">{t('amountGap')}</th>
+                  <th className="th">{t('status')}</th>
+                  {(canValidate || canUpdate) && <th className="th">{t('actions')}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((finding) => (
+                  <tr key={finding.id} className="hover:bg-slate-50/60">
+                    <td className="td font-medium text-slate-900">{finding.meter.code}</td>
+                    <td className="td text-slate-600 text-xs">{finding.periodId ?? '—'}</td>
+                    <td className="td text-end text-slate-600">{Number(finding.billedQuantity).toFixed(3)}</td>
+                    <td className="td text-end text-slate-600">{Number(finding.actualQuantity).toFixed(3)}</td>
+                    <td className="td text-end text-slate-600 font-medium">
+                      {finding.quantityGap >= 0 ? '+' : ''}{Number(finding.quantityGap).toFixed(3)}
+                    </td>
+                    <td className="td text-end text-slate-600">{formatAmount(finding.amountGap, l)}</td>
+                    <td className="td">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor(finding.status)}`}
+                      >
+                        {t(`status_${finding.status}`) ?? finding.status}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <div className="flex flex-wrap gap-2">
+                        {(canValidate || canUpdate) && (
+                          <ReconciliationFindingAction
+                            locale={locale}
+                            findingId={finding.id}
+                            status={finding.status}
+                            invoiceId={null}
+                          />
+                        )}
+                        <Link
+                          href={`/${locale}/reconciliation/${finding.id}`}
+                          className="btn-ghost px-3 py-1.5 text-xs"
+                        >
+                          {t('view')}
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function statusColor(status: string) {
+  switch (status) {
+    case 'pending': return 'bg-amber-50 text-amber-700'
+    case 'validated': return 'bg-blue-50 text-blue-700'
+    case 'regularized': return 'bg-emerald-50 text-emerald-700'
+    case 'claimed': return 'bg-rose-50 text-rose-700'
+    case 'closed': return 'bg-slate-100 text-slate-500'
+    default: return 'bg-slate-100 text-slate-500'
+  }
 }

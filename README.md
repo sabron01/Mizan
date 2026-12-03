@@ -117,7 +117,7 @@ pnpm infra:prod:down
 | 2 | Référentiels lieux/compteurs, fiche bilingue | livré |
 | 3 | Relevés, périodes, création de factures | en cours — API relevés/périodes/factures, export CSV, détail, validation séparée |
 | 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
-| 5 | Assainissement, rapprochement | à venir |
+| 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
 | 6 | Rapports, documents officiels, correspondances | à venir |
 | 7 | Exercices, corbeille, anomalies, carte | à venir |
 | 8 | Durcissement, performance, UAT | à venir |
@@ -139,6 +139,17 @@ API et interface pour les relevés, périodes de facturation et factures :
   séparation créateur/validateur, export CSV et détail avec historique de statut
 
 La recette métier FR/AR reste à réaliser.
+
+### Avancement du sprint 5 — 3 décembre 2026
+
+Module assainissement (E7) et rapprochement (E8) livrés côté API et interface :
+
+- Paramétrage des règles d'exonération (création, modification, activation) et suivi des alertes
+  (création manuelle, mise à jour de statut, montants réclamés/obtenus/remboursés, totaux)
+- Rapprochement : calcul des écarts par compteur (quantité facturée vs réelle, prix moyen, écart en dinars),
+  seuil de matérialité, validation, régularisation et réclamation d'écarts
+
+Le sprint 5 est considéré comme livré (code + tests unitaires).
 
 ### Sécurité — rappel
 

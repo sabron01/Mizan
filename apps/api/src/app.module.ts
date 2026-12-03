@@ -19,6 +19,8 @@ import { InventoryModule } from './modules/inventory/inventory.module'
 import { BillingPeriodsModule } from './modules/billing-periods/billing-periods.module'
 import { ReadingsModule } from './modules/readings/readings.module'
 import { InvoicesModule } from './modules/invoices/invoices.module'
+import { SanitationModule } from './modules/sanitation/sanitation.module'
+import { ReconciliationModule } from './modules/reconciliation/reconciliation.module'
 
 @Module({
   imports: [
@@ -42,6 +44,8 @@ import { InvoicesModule } from './modules/invoices/invoices.module'
     BillingPeriodsModule,
     ReadingsModule,
     InvoicesModule,
+    SanitationModule,
+    ReconciliationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
