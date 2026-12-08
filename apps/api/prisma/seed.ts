@@ -18,6 +18,9 @@ const prisma = new PrismaClient()
 const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Mizan@2026!+'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@tataouine.tn'
 const WITH_DEMO = process.env.SEED_DEMO !== 'false'
+// Réinitialisation explicite pour restaurer les comptes de recette locaux sans
+// écraser les mots de passe d'une base existante lors d'un seed ordinaire.
+const RESET_DEMO_PASSWORDS = process.env.SEED_RESET_DEMO_PASSWORDS === 'true'
 
 async function seedPermissionsAndRoles() {
   for (const permission of PERMISSION_CATALOG) {
@@ -91,7 +94,18 @@ async function seedUsers() {
         // Le compte administrateur initial doit changer son mot de passe dès la première connexion.
         mustChangePassword: account.role === 'admin',
       },
-      update: {},
+      update: RESET_DEMO_PASSWORDS
+        ? {
+            firstName: account.firstName,
+            lastName: account.lastName,
+            passwordHash,
+            locale: 'fr',
+            mustChangePassword: account.role === 'admin',
+            failedLoginCount: 0,
+            lockedUntil: null,
+            isActive: true,
+          }
+        : {},
     })
 
     const hasRole = await prisma.userRole.findUnique({

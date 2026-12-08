@@ -14,10 +14,33 @@
 | Comptes | `admin@tataouine.tn`, `responsable@tataouine.tn`, `technique@tataouine.tn`, `financier@tataouine.tn`, `secretariat@tataouine.tn`, `lecture@tataouine.tn` |
 | Mot de passe | `Mizan@2026!+` |
 
-> La recette complète n'a pas encore été exécutée dans cet environnement. Le 8 décembre 2026, la
-> connexion au moteur Docker a été refusée. Les scénarios ci-dessous sont donc **à exécuter** sur un
-> poste ou un environnement disposant de Docker, après
-> `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:seed`.
+Si les comptes de recette préexistants n'acceptent pas ce mot de passe, les restaurer explicitement
+sur la base locale avant de reprendre UAT-01 :
+
+```powershell
+$env:SEED_RESET_DEMO_PASSWORDS = 'true'
+pnpm db:seed
+Remove-Item Env:\SEED_RESET_DEMO_PASSWORDS
+```
+
+Cette option remet aussi à zéro les compteurs de tentatives/verrouillages des comptes seedés ; elle
+n'est pas activée par un `pnpm db:seed` ordinaire.
+
+> État au 8 décembre 2026 : la pile Docker locale (PostgreSQL, Redis, Mailpit) est disponible,
+> l'API et le web démarrent, et les contrôles de lecture ci-dessous ont été faits. La recette
+> fonctionnelle complète reste à exécuter. La migration a confirmé qu'aucun changement de schéma
+> n'était en attente ; Prisma a ensuite rencontré une erreur Windows `EPERM` pendant la
+> régénération locale de son moteur. Le seed a abouti.
+
+### Vérifications techniques du 8 décembre 2026
+
+| Vérification | Résultat | Observation |
+|---|---|---|
+| `GET /health/live` et `GET /health/ready` | OK | API disponible, base déclarée opérationnelle |
+| Page web `/fr/login` | OK | HTTP 200, titre Mizan et formulaire de connexion présents |
+| Lectures API factures, relevés, périodes, tarifs, KPI/séries, synthèse et carte | OK | Requêtes authentifiées avec le compte administrateur ; une ligne demandée pour les listes |
+| Connexion des six comptes de démonstration | Connexion OK | Les six connexions acceptent le mot de passe documenté après restauration explicite des comptes ; la vérification des menus et actions par rôle reste à faire (UAT-01 non clôturé). |
+| Scénarios UAT métier | À faire | Les opérations d'écriture, exports et contrôles par rôle ne sont pas encore validés. |
 
 ## 2. Scénarios UAT
 
@@ -26,7 +49,7 @@ identifiant d'enregistrement) dans la dernière colonne.
 
 | ID | Scénario | Préconditions | Étapes clés | Résultat attendu | Statut | Observations |
 |---|---|---|---|---|---|---|
-| UAT-01 | Connexion avec chaque rôle | Comptes seed | Se connecter successivement avec les 6 comptes | Menus et actions conformes à la matrice RBAC | À faire | |
+| UAT-01 | Connexion avec chaque rôle | Comptes seed | Se connecter successivement avec les 6 comptes | Menus et actions conformes à la matrice RBAC | À faire | Les 6 connexions API passent ; menus et actions à valider dans le web. |
 | UAT-02 | Agent financier tente de valider une facture | Facture « à vérifier » | Ouvrir la facture en tant que financier | Bouton absent ; `POST /invoices/:id/validate` refusé (403) | À faire | |
 | UAT-03 | Création de facture par l'agent financier | Relevé et période ouverts | Créer une facture | Statut « à vérifier », totaux eau + assainissement + fixes corrects | À faire | |
 | UAT-04 | Validation par le responsable | Facture « à vérifier » créée par un autre | Valider | Statut « validée », validateur et date enregistrés | À faire | |
@@ -84,8 +107,9 @@ Seuils : taux d'erreur < 1 %, p95 < 800 ms, montée de 5 à 20 utilisateurs virt
 
 ## 5. Points ouverts connus
 
-- La pile Docker n'étant pas démarrable dans l'environnement courant, les tests d'intégration
-  Supertest/Testcontainers et les tests E2E Playwright ne sont pas exécutés ici.
+- La recette UAT métier complète, les tests d'intégration Supertest/Testcontainers et les tests
+  E2E Playwright restent à exécuter. Les vérifications API de cette page sont des contrôles de
+  disponibilité et de lecture, pas un remplacement des scénarios métier.
 - La restauration réelle repose sur `pg_restore` ; l'export JSON applicatif sert de sauvegarde
   logique et de contrôle d'intégrité, pas de mécanisme de restauration complet.
 - Le rendu PDF arabe doit être validé visuellement par un arabophone (UAT-08).
