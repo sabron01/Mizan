@@ -57,7 +57,22 @@ identifiant d'enregistrement) dans la dernière colonne.
 | Séparation des tâches | Contrôles créateur/validateur côté service et tests dédiés |
 | Audit | Actions sensibles journalisées (factures, exercices, tarifs, corbeille, sauvegardes) |
 
-## 4. Points ouverts connus
+## 4. Performance
+
+Un scénario k6 est fourni dans `perf/k6/smoke.js` pour mesurer les lectures critiques
+(listes compteurs/factures, KPI et séries du tableau de bord, carte, synthèse rapports) :
+
+```bash
+API_BASE_URL=http://localhost:3001/api/v1 \
+MIZAN_EMAIL=lecture@tataouine.tn MIZAN_PASSWORD='Mizan@2026!+' \
+k6 run perf/k6/smoke.js
+```
+
+Seuils : taux d'erreur < 1 %, p95 < 800 ms, montée de 5 à 20 utilisateurs virtuels.
+À exécuter sur l'environnement de recette avec le jeu de données de démonstration
+(36 compteurs, 186 factures, 3 exercices).
+
+## 5. Points ouverts connus
 
 - La pile Docker n'étant pas démarrable dans l'environnement courant, les tests d'intégration
   Supertest/Testcontainers et les tests E2E Playwright ne sont pas exécutés ici.
