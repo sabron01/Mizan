@@ -42,7 +42,7 @@ const readEndpoints = [
   '/dashboard/kpis',
   '/dashboard/series',
   '/map/meters?pageSize=50',
-  '/reports/summary',
+  '/reports/synthese',
 ]
 
 export default function (data) {

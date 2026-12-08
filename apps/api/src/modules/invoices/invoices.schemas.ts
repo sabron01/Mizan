@@ -61,6 +61,20 @@ export const invoiceStatusSchema = z.object({
   reason: z.string().trim().min(1).max(500).optional(),
 })
 
+export const invoiceReasonSchema = z.object({
+  reason: z.string().trim().min(1).max(500),
+})
+
+export const recordPaymentSchema = z.object({
+  amount: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : Number(String(val))),
+    z.number().positive(),
+  ),
+  paymentDate: z.coerce.date(),
+  method: z.string().trim().min(1).max(60).default('virement'),
+  reference: z.string().trim().max(100).optional().nullable(),
+})
+
 export const listInvoicesSchema = z.object({
   meterId: z.string().uuid().optional(),
   periodId: z.string().uuid().optional(),
@@ -75,6 +89,7 @@ export const listInvoicesSchema = z.object({
     'credit_note',
   ]).optional(),
   q: z.string().trim().max(120).optional(),
+  locale: z.enum(['fr', 'ar']).default('fr'),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 })

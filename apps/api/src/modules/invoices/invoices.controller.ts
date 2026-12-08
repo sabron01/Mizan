@@ -20,6 +20,8 @@ import {
   invoiceSchema,
   updateInvoiceSchema,
   invoiceStatusSchema,
+  invoiceReasonSchema,
+  recordPaymentSchema,
   listInvoicesSchema,
 } from './invoices.schemas'
 
@@ -93,6 +95,26 @@ export class InvoicesController {
     @CurrentUser() actor: RequestUser,
   ) {
     return this.invoices.changeStatus(id, body, actor.id)
+  }
+
+  @Post(':id/dispute')
+  @RequirePermissions('invoices.update')
+  dispute(
+    @Param('id') id: string,
+    @Body(new ZodPipe(invoiceReasonSchema)) body: z.infer<typeof invoiceReasonSchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return this.invoices.changeStatus(id, { status: 'disputed', reason: body.reason }, actor.id)
+  }
+
+  @Post(':id/payments')
+  @RequirePermissions('invoices.update')
+  recordPayment(
+    @Param('id') id: string,
+    @Body(new ZodPipe(recordPaymentSchema)) body: z.infer<typeof recordPaymentSchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return this.invoices.recordPayment(id, body, actor.id)
   }
 
   @Post(':id/recalculate')

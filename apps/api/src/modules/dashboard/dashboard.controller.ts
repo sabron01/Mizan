@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common'
+import { Controller, Get, Query, Res } from '@nestjs/common'
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
 
@@ -6,8 +6,18 @@ import { RequirePermissions } from '../../common/decorators/permissions.decorato
 import { ZodPipe } from '../../common/pipes/zod.pipe'
 import { DashboardService } from './dashboard.service'
 
+const dashboardFilterSchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+  categoryId: z.string().uuid().optional(),
+})
+
 const seriesSchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).default(new Date().getFullYear()),
+  categoryId: z.string().uuid().optional(),
+})
+
+const exportSchema = seriesSchema.extend({
+  locale: z.enum(['fr', 'ar']).default('fr'),
 })
 
 @ApiTags('Tableau de bord')
@@ -18,14 +28,26 @@ export class DashboardController {
 
   @Get('kpis')
   @RequirePermissions('reports.read')
-  kpis() {
-    return this.dashboard.kpis()
+  kpis(@Query(new ZodPipe(dashboardFilterSchema)) query: z.infer<typeof dashboardFilterSchema>) {
+    return this.dashboard.kpis(query)
   }
 
   @Get('series')
   @RequirePermissions('reports.read')
   series(@Query(new ZodPipe(seriesSchema)) query: z.infer<typeof seriesSchema>) {
-    return this.dashboard.series(query.year)
+    return this.dashboard.series(query.year, query.categoryId)
+  }
+
+  @Get('export')
+  @RequirePermissions('reports.export')
+  async export(
+    @Query(new ZodPipe(exportSchema)) query: z.infer<typeof exportSchema>,
+    @Res({ passthrough: true }) res: any,
+  ) {
+    const csv = await this.dashboard.exportCsv(query)
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.setHeader('Content-Disposition', 'attachment; filename="dashboard.csv"')
+    return csv
   }
 
   @Get('pending-validations')

@@ -1,9 +1,10 @@
 import { getTranslations } from 'next-intl/server'
 import { apiFetch } from '@/lib/api'
 import { getCurrentUser } from '@/lib/current-user'
-import type { Paginated } from '@/lib/types'
-import { formatAmount, formatDate } from '@mizan/shared'
+import type { MeterRow, Paginated } from '@/lib/types'
+import { formatAmount, formatDate, INVOICE_STATUS_LABELS, type Locale } from '@mizan/shared'
 import { Link } from '@/i18n/navigation'
+import { StatusBadge } from '@/components/status-badge'
 import { InvoiceValidateButton } from './invoice-validate-button'
 
 interface InvoiceRow {
@@ -15,45 +16,52 @@ interface InvoiceRow {
   totalAmount: string
   paidAmount: string
   status: string
+  createdBy: { id: string; firstName: string; lastName: string }
   meter: { code: string; place: { nameFr: string; nameAr: string | null } }
 }
 
-const statusColor = (status: string) => {
-  switch (status) {
-    case 'paid':
-      return 'bg-emerald-50 text-emerald-700'
-    case 'validated':
-      return 'bg-blue-50 text-blue-700'
-    case 'to_verify':
-      return 'bg-amber-50 text-amber-700'
-    case 'disputed':
-      return 'bg-rose-50 text-rose-700'
-    case 'cancelled':
-      return 'bg-slate-100 text-slate-500'
-    case 'partially_paid':
-      return 'bg-orange-50 text-orange-700'
-    case 'credit_note':
-      return 'bg-purple-50 text-purple-700'
-    default:
-      return 'bg-slate-100 text-slate-500'
-  }
+interface PeriodOption {
+  id: string
+  code: string
+  labelFr: string
+  labelAr: string | null
 }
 
 export default async function InvoicesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ q?: string; status?: string; periodId?: string; meterId?: string }>
 }) {
   const { locale } = await params
-  const l = locale as 'fr' | 'ar'
+  const filters = await searchParams
+  const l = locale as Locale
   const t = await getTranslations('invoices')
   const user = await getCurrentUser()
   const canCreate = user?.permissions.includes('invoices.create') ?? false
   const canValidate = user?.permissions.includes('invoices.validate') ?? false
   const canExport = user?.permissions.includes('invoices.export') ?? false
 
-  const invoices = await apiFetch<Paginated<InvoiceRow>>('/invoices?pageSize=100').catch(() => null)
+  const query = new URLSearchParams({ pageSize: '100' })
+  if (filters.q?.trim()) query.set('q', filters.q.trim())
+  if (filters.status) query.set('status', filters.status)
+  if (filters.periodId) query.set('periodId', filters.periodId)
+  if (filters.meterId) query.set('meterId', filters.meterId)
+
+  const exportQuery = new URLSearchParams(query)
+  exportQuery.delete('pageSize')
+  exportQuery.set('locale', l)
+
+  const [invoices, metersData, periodsData] = await Promise.all([
+    apiFetch<Paginated<InvoiceRow>>(`/invoices?${query.toString()}`).catch(() => null),
+    apiFetch<Paginated<MeterRow>>('/meters?pageSize=100').catch(() => null),
+    apiFetch<Paginated<PeriodOption>>('/billing-periods?pageSize=100').catch(() => null),
+  ])
   const rows = invoices?.data ?? []
+  const meters = metersData?.data ?? []
+  const periods = periodsData?.data ?? []
+  const hasFilters = Boolean(filters.q?.trim() || filters.status || filters.periodId || filters.meterId)
 
   return (
     <div className="space-y-5">
@@ -69,12 +77,56 @@ export default async function InvoicesPage({
             </Link>
           )}
           {canExport && (
-            <a href="/api/invoices/export" className="btn-ghost" download>
+            <a href={`/api/invoices/export?${exportQuery.toString()}`} className="btn-ghost" download>
               {t('export')}
             </a>
           )}
         </div>
       </div>
+
+      <form method="get" className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <input
+          type="search"
+          name="q"
+          defaultValue={filters.q ?? ''}
+          placeholder={t('searchPlaceholder')}
+          className="input"
+        />
+        <select name="status" defaultValue={filters.status ?? ''} className="input">
+          <option value="">{t('filterStatus')}</option>
+          {Object.entries(INVOICE_STATUS_LABELS).map(([code, labels]) => (
+            <option key={code} value={code}>
+              {labels[l]}
+            </option>
+          ))}
+        </select>
+        <select name="periodId" defaultValue={filters.periodId ?? ''} className="input">
+          <option value="">{t('filterPeriod')}</option>
+          {periods.map((period) => (
+            <option key={period.id} value={period.id}>
+              {period.code} — {l === 'ar' && period.labelAr ? period.labelAr : period.labelFr}
+            </option>
+          ))}
+        </select>
+        <select name="meterId" defaultValue={filters.meterId ?? ''} className="input">
+          <option value="">{t('filterMeter')}</option>
+          {meters.map((meter) => (
+            <option key={meter.id} value={meter.id}>
+              {meter.code}
+            </option>
+          ))}
+        </select>
+        <div className="flex gap-2">
+          <button type="submit" className="btn-primary flex-1">
+            {t('filterApply')}
+          </button>
+          {hasFilters && (
+            <Link href="/invoices" className="btn-ghost">
+              {t('filterReset')}
+            </Link>
+          )}
+        </div>
+      </form>
 
       {!invoices ? (
         <div className="card py-12 text-center text-sm text-slate-500">{t('unavailable')}</div>
@@ -102,6 +154,10 @@ export default async function InvoicesPage({
               <tbody>
                 {rows.map((invoice) => {
                   const outstanding = Number(invoice.totalAmount) - Number(invoice.paidAmount)
+                  const canValidateThis =
+                    canValidate &&
+                    invoice.status === 'to_verify' &&
+                    invoice.createdBy?.id !== user?.id
                   return (
                     <tr key={invoice.id} className="hover:bg-slate-50/60">
                       <td className="td font-medium text-slate-900">
@@ -131,15 +187,11 @@ export default async function InvoicesPage({
                         {formatAmount(outstanding, l)}
                       </td>
                       <td className="td">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColor(invoice.status)}`}
-                        >
-                          {invoice.status.replace(/_/g, ' ')}
-                        </span>
+                        <StatusBadge status={invoice.status} locale={l} />
                       </td>
                       {canValidate && (
                         <td className="td">
-                          {invoice.status === 'to_verify' ? (
+                          {canValidateThis ? (
                             <InvoiceValidateButton locale={locale} id={invoice.id} />
                           ) : (
                             '—'

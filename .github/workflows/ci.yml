@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.5.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mizan/shared build
+      - run: pnpm --filter @mizan/api prisma validate
+        env:
+          DATABASE_URL: postgresql://mizan:mizan@localhost:5432/mizan
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build

@@ -99,15 +99,15 @@
 
 ---
 
-## 7. Avancement du développement — 3 décembre 2026
+## 7. Avancement du développement — 8 décembre 2026
 
 | Sprint | État | Éléments présents dans le dépôt |
 |---|---|---|
 | 0 — Socle | Livré | Monorepo pnpm/Turborepo, Docker Compose, schéma Prisma, migrations et seed. |
 | 1 — Authentification et RBAC | Livré | Connexion et sessions, rôles/permissions, comptes, audit, tableau de bord, interface FR/AR. |
 | 2 — Référentiels et i18n | Livré | API et interface bilingue de recherche, création et modification ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. Recette métier FR/AR restante. |
-| 3 — Relevés et facturation initiale | En cours | Création des relevés et factures, périodes créables/modifiables/clôturables, contrôles de cohérence et tarifs sélectionnés selon catégorie/exercice/date. La consommation reste saisie dans le formulaire ; recette métier restante. |
-| 4 — Validation et cycle de vie | En cours | Séparation créateur/validateur, soumission à vérification, validation, détail facture et export CSV. Recette métier restante. |
+| 3 — Relevés et facturation initiale | Livré | Relevés filtrables et saisissables, périodes gérées, factures créées en brouillon ou soumises, tarifs appliqués selon catégorie/exercice/date. |
+| 4 — Validation et cycle de vie | Livré | Séparation créateur/validateur, paiements, litiges, annulations, avoirs motivés, export et fiche imprimable, tableau de bord filtrable/comparatif. |
 | 5 — Assainissement et rapprochement | Livré | API, règles, alertes, totaux et écarts ; pages FR/AR et actions. |
 | 6 — Rapports et correspondances | Livré | Rapports bilingues et registre ; modèles, courriers, événements et audit. |
 | 7 — Administration et carte | Livré | Exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes et carte. |
@@ -115,4 +115,4 @@
 
 Les parcours de relevé et de facture sont maintenant accessibles depuis l'interface, avec contrôle des périodes côté API. Les états ci-dessus décrivent les fonctions présentes dans le dépôt ; ils ne valent pas validation de recette métier. Les sprints et critères de sortie restent définis dans le [plan de backlog et de recette](./mizan-07-backlog-plan-recette.md).
 
-La vérification TypeScript et les tests API passent au 3 décembre 2026 (20 suites, 113 tests). Le paquet web ne contient pas encore de tests automatisés.
+La vérification TypeScript passe ; les tests API (21 suites, 120 tests) et Web (6 tests) réussissent au 8 décembre 2026. La recette Docker n'a pas été lancée, car l'accès au moteur Docker est refusé dans l'environnement courant.

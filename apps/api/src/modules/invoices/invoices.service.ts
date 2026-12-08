@@ -13,23 +13,27 @@ import {
   updateInvoiceSchema,
   invoiceStatusSchema,
   invoiceLineSchema,
+  recordPaymentSchema,
 } from './invoices.schemas'
 
 type InvoiceInput = z.infer<typeof invoiceSchema>
 type InvoiceUpdate = z.infer<typeof updateInvoiceSchema>
 type InvoiceStatusInput = z.infer<typeof invoiceStatusSchema>
 type InvoiceLineInput = z.infer<typeof invoiceLineSchema>
+type RecordPaymentInput = z.infer<typeof recordPaymentSchema>
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
   draft: ['to_verify', 'cancelled'],
-  to_verify: ['validated', 'rejected', 'cancelled'],
+  to_verify: ['validated', 'draft', 'cancelled'],
   validated: ['partially_paid', 'paid', 'disputed', 'cancelled', 'credit_note'],
   disputed: ['validated', 'cancelled', 'credit_note'],
-  partially_paid: ['paid', 'cancelled', 'credit_note'],
+  partially_paid: ['paid', 'disputed', 'cancelled', 'credit_note'],
   paid: ['cancelled', 'credit_note'],
   cancelled: [],
   credit_note: [],
 }
+
+const REASON_REQUIRED_STATUSES = new Set(['disputed', 'cancelled', 'credit_note'])
 
 @Injectable()
 export class InvoicesService {
@@ -105,19 +109,50 @@ export class InvoicesService {
         createdBy: { select: { id: true, firstName: true, lastName: true } },
         validatedBy: { select: { id: true, firstName: true, lastName: true } },
         lines: { orderBy: { position: 'asc' } },
+        payments: { orderBy: { paymentDate: 'desc' } },
         statusHistory: {
           orderBy: { createdAt: 'desc' },
         },
       },
     })
     if (!invoice) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Facture introuvable.' })
-    return invoice
+
+    const actorIds = Array.from(
+      new Set(
+        invoice.statusHistory
+          .map((entry) => entry.actorId)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    )
+    const actors =
+      actorIds.length > 0 && this.prisma.user?.findMany
+        ? await this.prisma.user.findMany({
+            where: { id: { in: actorIds } },
+            select: { id: true, firstName: true, lastName: true },
+          })
+        : []
+    const actorMap = new Map(actors.map((actor) => [actor.id, actor]))
+
+    return {
+      ...invoice,
+      statusHistory: invoice.statusHistory.map((entry) => ({
+        ...entry,
+        actor: entry.actorId ? (actorMap.get(entry.actorId) ?? null) : null,
+      })),
+    }
   }
 
   async create(input: InvoiceInput, actorId: string) {
     const meter = await this.prisma.meter.findUnique({
       where: { id: input.meterId, deletedAt: null },
-      include: { place: { select: { categoryId: true } } },
+      include: {
+        place: {
+          select: {
+            categoryId: true,
+            category: { select: { sanitationExempt: true, labelFr: true, labelAr: true } },
+          },
+        },
+      },
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
@@ -277,6 +312,34 @@ export class InvoicesService {
       entityId: invoice.id,
       after: { ...input, number, quantityM3, waterAmount, sanitationAmount, fixedFees, otherFees, totalAmount },
     })
+
+    // Alerte assainissement automatique (E7.2) si la catégorie est exonérée mais facturée en assainissement.
+    if (
+      sanitationAmount > 0 &&
+      meter.place?.category?.sanitationExempt &&
+      this.prisma.sanitationAlert?.create
+    ) {
+      const catFr = meter.place.category.labelFr
+      const catAr = meter.place.category.labelAr
+      const alert = await this.prisma.sanitationAlert.create({
+        data: {
+          invoiceId: invoice.id,
+          meterId: input.meterId,
+          reasonFr: `Assainissement facturé sur une catégorie exonérée (${catFr}).`,
+          reasonAr: `تمت فوترة التطهير على صنف معفى (${catAr}).`,
+          amount: sanitationAmount,
+          status: 'to_review',
+        },
+      })
+      await this.audit.log({
+        actorId,
+        action: 'sanitation_alert.auto_created',
+        entityType: 'sanitation_alert',
+        entityId: alert.id,
+        after: { invoiceId: invoice.id, meterId: input.meterId, amount: sanitationAmount },
+      })
+    }
+
     return invoice
   }
 
@@ -371,6 +434,18 @@ export class InvoicesService {
       })
     }
 
+    const reason = input.reason?.trim()
+    if (
+      (REASON_REQUIRED_STATUSES.has(input.status) ||
+        (before.status === 'to_verify' && input.status === 'draft')) &&
+      !reason
+    ) {
+      throw new BadRequestException({
+        code: 'REASON_REQUIRED',
+        message: 'Un motif est obligatoire pour cette transition.',
+      })
+    }
+
     const updateData: Prisma.InvoiceUpdateInput = {
       status: input.status as any,
     }
@@ -394,7 +469,7 @@ export class InvoicesService {
         invoiceId: id,
         oldStatus: before.status,
         newStatus: input.status as any,
-        reason: input.reason ?? null,
+        reason: reason ?? null,
         actorId,
       },
     })
@@ -405,9 +480,89 @@ export class InvoicesService {
       entityType: 'invoice',
       entityId: id,
       before: { status: before.status },
-      after: { status: input.status, reason: input.reason },
+      after: { status: input.status, reason: reason ?? null },
     })
     return invoice
+  }
+
+  async recordPayment(id: string, input: RecordPaymentInput, actorId: string) {
+    const before = await this.prisma.invoice.findFirst({
+      where: { id, deletedAt: null },
+    })
+    if (!before) throw new NotFoundException({ code: 'NOT_FOUND', message: 'Facture introuvable.' })
+
+    if (before.status !== 'validated' && before.status !== 'partially_paid') {
+      throw new ConflictException({
+        code: 'INVALID_STATUS',
+        message: 'Seule une facture validée ou partiellement payée peut recevoir un paiement.',
+      })
+    }
+
+    const total = Number(before.totalAmount)
+    const alreadyPaid = Number(before.paidAmount)
+    const nextPaid = Math.round((alreadyPaid + input.amount) * 1000) / 1000
+    if (nextPaid > total + 0.001) {
+      throw new BadRequestException({
+        code: 'OVERPAYMENT_NOT_ALLOWED',
+        message: 'Le montant payé dépasse le total de la facture.',
+      })
+    }
+
+    const boundedPaid = Math.min(nextPaid, total)
+    const nextStatus = boundedPaid >= total - 0.001 ? 'paid' : 'partially_paid'
+
+    const payment = await this.prisma.payment.create({
+      data: {
+        invoiceId: id,
+        amount: input.amount,
+        paymentDate: input.paymentDate,
+        method: input.method,
+        reference: input.reference ?? null,
+        recordedBy: actorId,
+      },
+    })
+
+    const updated = await this.prisma.invoice.update({
+      where: { id },
+      data: {
+        paidAmount: boundedPaid,
+        paymentDate: input.paymentDate,
+        status: nextStatus,
+      },
+      include: {
+        meter: { select: { id: true, code: true, sonedeNumber: true } },
+        createdBy: { select: { id: true, firstName: true, lastName: true } },
+        validatedBy: { select: { id: true, firstName: true, lastName: true } },
+      },
+    })
+
+    if (before.status !== nextStatus) {
+      await this.prisma.invoiceStatusHistory.create({
+        data: {
+          invoiceId: id,
+          oldStatus: before.status,
+          newStatus: nextStatus,
+          reason: input.reference ? `${input.method} (${input.reference})` : input.method,
+          actorId,
+        },
+      })
+    }
+
+    await this.audit.log({
+      actorId,
+      action: 'invoice.payment_recorded',
+      entityType: 'invoice',
+      entityId: id,
+      before: { paidAmount: alreadyPaid, status: before.status },
+      after: {
+        paymentId: payment.id,
+        amount: input.amount,
+        paidAmount: boundedPaid,
+        status: nextStatus,
+      },
+    })
+
+    return { invoice: updated, payment }
   }
 
   async recalculate(id: string, actorId: string) {
@@ -470,7 +625,9 @@ export class InvoicesService {
     periodId?: string
     status?: string
     q?: string
+    locale?: 'fr' | 'ar'
   }): Promise<string> {
+    const locale = params.locale === 'ar' ? 'ar' : 'fr'
     const where: Prisma.InvoiceWhereInput = {
       ...(params.meterId ? { meterId: params.meterId } : {}),
       ...(params.periodId ? { periodId: params.periodId } : {}),
@@ -506,41 +663,86 @@ export class InvoicesService {
       return s
     }
 
-    const headers = [
-      'Numéro',
-      'Compteur',
-      'SONEDE',
-      'Lieu',
-      'Période',
-      'Date facture',
-      'Échéance',
-      'Quantité m³',
-      'Total',
-      'Payé',
-      'Reste dû',
-      'Statut',
-      'Créé par',
-      'Validé par',
-    ]
+    const statusLabels: Record<'fr' | 'ar', Record<string, string>> = {
+      fr: {
+        draft: 'Brouillon',
+        to_verify: 'À vérifier',
+        validated: 'Validée',
+        disputed: 'Contestée',
+        partially_paid: 'Partiellement payée',
+        paid: 'Payée',
+        cancelled: 'Annulée',
+        credit_note: 'Avoir',
+      },
+      ar: {
+        draft: 'مسودة',
+        to_verify: 'قيد التحقق',
+        validated: 'مصادق عليها',
+        disputed: 'متنازع فيها',
+        partially_paid: 'مدفوعة جزئيا',
+        paid: 'مدفوعة',
+        cancelled: 'ملغاة',
+        credit_note: 'إشعار دائن',
+      },
+    }
+
+    const headers =
+      locale === 'ar'
+        ? [
+            'الرقم',
+            'العداد',
+            'رقم SONEDE',
+            'الموقع',
+            'الفترة',
+            'تاريخ الفاتورة',
+            'تاريخ الاستحقاق',
+            'الكمية م³',
+            'المجموع',
+            'المدفوع',
+            'المتبقي',
+            'الحالة',
+            'أنشأها',
+            'صادق عليها',
+          ]
+        : [
+            'Numéro',
+            'Compteur',
+            'SONEDE',
+            'Lieu',
+            'Période',
+            'Date facture',
+            'Échéance',
+            'Quantité m³',
+            'Total',
+            'Payé',
+            'Reste dû',
+            'Statut',
+            'Créé par',
+            'Validé par',
+          ]
 
     const rows = invoices.map((inv) => [
       inv.number,
       inv.meter.code,
       inv.meter.sonedeNumber ?? '',
-      inv.meter.place?.nameFr ?? inv.meter.place?.nameAr ?? '',
-      inv.period?.labelFr ?? inv.period?.labelAr ?? '',
+      locale === 'ar'
+        ? (inv.meter.place?.nameAr ?? inv.meter.place?.nameFr ?? '')
+        : (inv.meter.place?.nameFr ?? inv.meter.place?.nameAr ?? ''),
+      locale === 'ar'
+        ? (inv.period?.labelAr ?? inv.period?.labelFr ?? '')
+        : (inv.period?.labelFr ?? inv.period?.labelAr ?? ''),
       inv.invoiceDate.toISOString().slice(0, 10),
       inv.dueDate?.toISOString().slice(0, 10) ?? '',
       Number(inv.quantityM3).toFixed(3),
       Number(inv.totalAmount).toFixed(3),
       Number(inv.paidAmount).toFixed(3),
       (Number(inv.totalAmount) - Number(inv.paidAmount)).toFixed(3),
-      inv.status,
+      statusLabels[locale][inv.status] ?? inv.status,
       `${inv.createdBy?.firstName ?? ''} ${inv.createdBy?.lastName ?? ''}`.trim(),
       `${inv.validatedBy?.firstName ?? ''} ${inv.validatedBy?.lastName ?? ''}`.trim(),
     ])
 
-    return [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n')
+    return '\uFEFF' + [headers, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\n')
   }
 
   private invoiceSnapshot(invoice: {

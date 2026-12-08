@@ -79,7 +79,7 @@ export default async function ReconciliationPage({
                   <th className="th text-end">{t('gap')}</th>
                   <th className="th text-end">{t('amountGap')}</th>
                   <th className="th">{t('status')}</th>
-                  {(canValidate || canUpdate) && <th className="th">{t('actions')}</th>}
+                  <th className="th">{t('actions')}</th>
                 </tr>
               </thead>
               <tbody>

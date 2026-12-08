@@ -7,32 +7,97 @@ import { StatusBadge } from '@/components/status-badge'
 import { Link } from '@/i18n/navigation'
 import { apiFetch } from '@/lib/api'
 import { getCurrentUser } from '@/lib/current-user'
-import type { InvoiceRow, Kpis, SeriesPoint } from '@/lib/types'
+import type { CategoryRow, InvoiceRow, Kpis, SeriesPoint } from '@/lib/types'
 
-export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function DashboardPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ year?: string; categoryId?: string }>
+}) {
   const { locale } = await params
+  const filters = await searchParams
   const l = locale as Locale
   const t = await getTranslations('dashboard')
   const tCommon = await getTranslations('common')
   const user = await getCurrentUser()
+  const canExport = user?.permissions.includes('reports.export') ?? false
+
+  const currentYear = new Date().getFullYear()
+  const selectedYear = filters.year && /^\d{4}$/.test(filters.year) ? Number(filters.year) : undefined
+  const seriesYear = selectedYear ?? currentYear
+
+  const categories = await apiFetch<CategoryRow[]>('/categories').catch(() => [])
+  const categoryId = categories.some((c) => c.id === filters.categoryId)
+    ? filters.categoryId
+    : undefined
+
+  const kpiQuery = new URLSearchParams()
+  if (selectedYear) kpiQuery.set('year', String(selectedYear))
+  if (categoryId) kpiQuery.set('categoryId', categoryId)
+
+  const seriesQuery = new URLSearchParams({ year: String(seriesYear) })
+  if (categoryId) seriesQuery.set('categoryId', categoryId)
+
+  const exportQuery = new URLSearchParams({ year: String(seriesYear), locale: l })
+  if (categoryId) exportQuery.set('categoryId', categoryId)
 
   const [kpis, pending, recent, series] = await Promise.all([
-    apiFetch<Kpis>('/dashboard/kpis').catch(() => null),
+    apiFetch<Kpis>(`/dashboard/kpis${kpiQuery.size ? `?${kpiQuery}` : ''}`).catch(() => null),
     apiFetch<InvoiceRow[]>('/dashboard/pending-validations').catch(() => []),
     apiFetch<InvoiceRow[]>('/dashboard/recent-invoices').catch(() => []),
-    apiFetch<SeriesPoint[]>('/dashboard/series').catch(() => []),
+    apiFetch<SeriesPoint[]>(`/dashboard/series?${seriesQuery}`).catch(() => []),
   ])
 
   const maxTotal = Math.max(...series.map((point) => point.total), 1)
+  const years = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3]
+  const hasFilters = Boolean(selectedYear || categoryId)
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">
-          {t('greeting', { name: user?.firstName ?? '' })}
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">{t('subtitle')}</p>
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+            {t('greeting', { name: user?.firstName ?? '' })}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">{t('subtitle')}</p>
+        </div>
+        {canExport && (
+          <a href={`/api/dashboard/export?${exportQuery.toString()}`} className="btn-ghost" download>
+            {t('export')}
+          </a>
+        )}
       </div>
+
+      <form method="get" className="card grid gap-3 p-4 sm:grid-cols-3">
+        <select name="year" defaultValue={selectedYear ? String(selectedYear) : ''} className="input">
+          <option value="">{t('allYears')}</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+        <select name="categoryId" defaultValue={categoryId ?? ''} className="input">
+          <option value="">{t('allCategories')}</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {l === 'ar' ? cat.labelAr : cat.labelFr}
+            </option>
+          ))}
+        </select>
+        <div className="flex gap-2">
+          <button type="submit" className="btn-primary flex-1">
+            {t('filterApply')}
+          </button>
+          {hasFilters && (
+            <Link href="/dashboard" className="btn-ghost">
+              {t('filterReset')}
+            </Link>
+          )}
+        </div>
+      </form>
 
       {!kpis ? (
         <div className="card px-6 py-12 text-center text-sm text-slate-500">
@@ -71,7 +136,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard
               label={t('sanitation')}
               value={String(kpis.sanitation.alerts)}
@@ -80,24 +145,44 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               tone="rose"
             />
             <KpiCard
+              label={t('savings')}
+              value={formatAmount(kpis.sanitation.savings ?? 0, l)}
+              icon="droplet"
+              tone="brand"
+            />
+            <KpiCard
               label={t('reconciliation')}
               value={String(kpis.reconciliation.openFindings)}
               icon="scale"
               tone="amber"
             />
-            <KpiCard
-              label={tCommon('quantity')}
-              value={`${kpis.quantityM3.toLocaleString(l === 'fr' ? 'fr-TN' : 'ar-TN', { maximumFractionDigits: 0, numberingSystem: 'latn' })} m³`}
-              icon="dashboard"
-              tone="slate"
-            />
+            {kpis.comparison ? (
+              <KpiCard
+                label={t('comparison')}
+                value={`${kpis.comparison.deltaAmount >= 0 ? '+' : ''}${formatAmount(kpis.comparison.deltaAmount, l)}`}
+                hint={`${t('vsPreviousYear', { year: kpis.comparison.previousYear })}${
+                  kpis.comparison.deltaPercent !== null
+                    ? ` (${kpis.comparison.deltaPercent >= 0 ? '+' : ''}${kpis.comparison.deltaPercent}%)`
+                    : ''
+                }`}
+                icon="chart"
+                tone="sky"
+              />
+            ) : (
+              <KpiCard
+                label={tCommon('quantity')}
+                value={`${kpis.quantityM3.toLocaleString(l === 'fr' ? 'fr-TN' : 'ar-TN', { maximumFractionDigits: 0, numberingSystem: 'latn' })} m³`}
+                icon="dashboard"
+                tone="slate"
+              />
+            )}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="card p-5 lg:col-span-2">
               <div className="mb-5 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-800">{t('seriesTitle')}</h3>
-                <span className="text-xs text-slate-400">{new Date().getFullYear()}</span>
+                <span className="text-xs text-slate-400">{seriesYear}</span>
               </div>
 
               {series.length === 0 ? (
@@ -138,9 +223,12 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                   {pending.map((invoice) => (
                     <li key={invoice.id} className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-800">
+                        <Link
+                          href={`/invoices/${invoice.id}`}
+                          className="block truncate text-sm font-medium text-slate-800 hover:underline"
+                        >
                           {invoice.number}
-                        </p>
+                        </Link>
                         <p className="truncate text-xs text-slate-500">
                           {l === 'ar' && invoice.meter.place.nameAr
                             ? invoice.meter.place.nameAr
@@ -176,7 +264,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                 <table className="w-full">
                   <thead>
                     <tr>
-                      <th className="th">{tCommon('total')}</th>
+                      <th className="th">{tCommon('number')}</th>
                       <th className="th">{tCommon('name')}</th>
                       <th className="th">{tCommon('date')}</th>
                       <th className="th text-end">{tCommon('amount')}</th>
@@ -186,7 +274,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
                   <tbody>
                     {recent.map((invoice) => (
                       <tr key={invoice.id} className="hover:bg-slate-50/60">
-                        <td className="td font-medium text-slate-900">{invoice.number}</td>
+                        <td className="td font-medium text-slate-900">
+                          <Link href={`/invoices/${invoice.id}`} className="hover:underline">
+                            {invoice.number}
+                          </Link>
+                        </td>
                         <td className="td">
                           <span className="block text-slate-800">{invoice.meter.code}</span>
                           <span className="block text-xs text-slate-500">

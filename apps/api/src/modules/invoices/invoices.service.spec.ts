@@ -35,6 +35,9 @@ const makePrisma = () => ({
   },
   invoiceLine: { createMany: jest.fn(), deleteMany: jest.fn() },
   invoiceStatusHistory: { create: jest.fn(), findMany: jest.fn() },
+  payment: { create: jest.fn() },
+  sanitationAlert: { create: jest.fn() },
+  user: { findMany: jest.fn() },
   auditLog: { create: jest.fn() },
   $transaction: jest.fn(),
 })
@@ -276,6 +279,125 @@ describe('InvoicesService', () => {
       expect(lines[1]).toContain('32.000')
       expect(lines[1]).toContain('10.000')
       expect(lines[1]).toContain('22.000')
+    })
+
+    it('localizes CSV headers and statuses in Arabic', async () => {
+      const csv = await service.exportCsv({ status: 'to_verify', locale: 'ar' })
+      const lines = csv.split('\n')
+      expect(lines[0]).toContain('الرقم')
+      expect(lines[0]).toContain('الحالة')
+      expect(lines[1]).toContain('قيد التحقق')
+    })
+  })
+
+  describe('sanitation alert automation and lifecycle', () => {
+    it('auto-creates sanitation alert when category is sanitationExempt', async () => {
+      jest.mocked(prisma.meter.findUnique).mockResolvedValue({
+        id: 'meter-1',
+        deletedAt: null,
+        place: {
+          categoryId: 'cat-1',
+          category: { sanitationExempt: true, labelFr: 'Jardin', labelAr: 'الحديقة' },
+        },
+      } as any)
+      jest.mocked(prisma.invoice.count).mockResolvedValue(0)
+      jest.mocked(prisma.invoice.create).mockResolvedValue({
+        id: 'inv-exempt',
+        number: 'FAC-2026-0001',
+      } as any)
+      jest.mocked(prisma.sanitationAlert.create).mockResolvedValue({ id: 'alert-1' } as any)
+      jest.mocked(prisma.auditLog.create).mockResolvedValue({})
+
+      await service.create(
+        {
+          meterId: 'meter-1',
+          invoiceDate: new Date('2026-01-15'),
+          lines: [
+            { type: 'water', labelFr: 'Eau', quantity: 10, unitPrice: 1, position: 0 },
+            { type: 'sanitation', labelFr: 'Assainissement', quantity: 1, unitPrice: 5, position: 1 },
+          ],
+        } as any,
+        'user-1',
+      )
+
+      expect(prisma.sanitationAlert.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            invoiceId: 'inv-exempt',
+            meterId: 'meter-1',
+            amount: 5,
+            status: 'to_review',
+          }),
+        }),
+      )
+    })
+
+    it('throws REASON_REQUIRED when disputing or cancelling without reason', async () => {
+      jest.mocked(prisma.invoice.findFirst).mockResolvedValue({
+        id: 'inv-1',
+        number: 'FAC-2026-0001',
+        status: 'validated',
+        createdById: 'creator-1',
+      } as any)
+
+      await expect(
+        service.changeStatus('inv-1', { status: 'disputed' } as any, 'other-user'),
+      ).rejects.toMatchObject({ response: { code: 'REASON_REQUIRED' } })
+
+      await expect(
+        service.changeStatus('inv-1', { status: 'cancelled' } as any, 'other-user'),
+      ).rejects.toMatchObject({ response: { code: 'REASON_REQUIRED' } })
+    })
+
+    it('records partial and full payments and rejects overpayment', async () => {
+      jest.mocked(prisma.invoice.findFirst).mockResolvedValue({
+        id: 'inv-1',
+        status: 'validated',
+        totalAmount: new Prisma.Decimal(100),
+        paidAmount: new Prisma.Decimal(40),
+      } as any)
+      jest.mocked(prisma.payment.create).mockResolvedValue({ id: 'pay-1' } as any)
+      jest.mocked(prisma.invoice.update).mockResolvedValue({
+        id: 'inv-1',
+        status: 'partially_paid',
+        paidAmount: 70,
+      } as any)
+      jest.mocked(prisma.invoiceStatusHistory.create).mockResolvedValue({})
+      jest.mocked(prisma.auditLog.create).mockResolvedValue({})
+
+      const partial = await service.recordPayment(
+        'inv-1',
+        { amount: 30, paymentDate: new Date('2026-02-01'), method: 'virement' },
+        'user-2',
+      )
+      expect(partial.invoice.status).toBe('partially_paid')
+      expect(prisma.payment.create).toHaveBeenCalledTimes(1)
+
+      await expect(
+        service.recordPayment(
+          'inv-1',
+          { amount: 80, paymentDate: new Date('2026-02-01'), method: 'virement' },
+          'user-2',
+        ),
+      ).rejects.toMatchObject({ response: { code: 'OVERPAYMENT_NOT_ALLOWED' } })
+    })
+
+    it('enriches statusHistory actors in get()', async () => {
+      jest.mocked(prisma.invoice.findFirst).mockResolvedValue({
+        id: 'inv-1',
+        statusHistory: [{ id: 'h-1', actorId: 'user-2', newStatus: 'validated' }],
+        payments: [],
+      } as any)
+      jest.mocked(prisma.user.findMany).mockResolvedValue([
+        { id: 'user-2', firstName: 'Leïla', lastName: 'Ben Salah' },
+      ])
+
+      const result = await service.get('inv-1')
+      expect(result.statusHistory[0].actor).toEqual({
+        id: 'user-2',
+        firstName: 'Leïla',
+        lastName: 'Ben Salah',
+      })
     })
   })
 })

@@ -14,10 +14,19 @@ export interface Kpis {
     disputed: number
     refunded: number
     amount: number
+    savings?: number
   }
   reconciliation: { openFindings: number }
   quantityM3: number
   sanitationAmount: number
+  comparison?: {
+    year: number
+    previousYear: number
+    currentTotal: number
+    previousTotal: number
+    deltaAmount: number
+    deltaPercent: number | null
+  }
 }
 
 export interface SeriesPoint {

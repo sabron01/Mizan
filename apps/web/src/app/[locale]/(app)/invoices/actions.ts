@@ -11,6 +11,7 @@ export async function createInvoiceAction(
 ) {
   const number = (key: string) => Number(formData.get(key) ?? 0)
   const text = (key: string) => String(formData.get(key) ?? '').trim()
+  const intent = text('intent') || 'submit'
 
   const lines: Array<Record<string, unknown>> = [
     {
@@ -58,21 +59,25 @@ export async function createInvoiceAction(
     lines,
   }
 
+  let createdId: string
   try {
     const invoice = await apiFetch<{ id: string }>('/invoices', {
       method: 'POST',
       body: JSON.stringify(body),
     })
-    await apiFetch(`/invoices/${invoice.id}/submit`, {
-      method: 'POST',
-      body: JSON.stringify({}),
-    })
+    createdId = invoice.id
+    if (intent !== 'draft') {
+      await apiFetch(`/invoices/${invoice.id}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+    }
   } catch (error) {
     return { error: error instanceof ApiError ? error.code : 'ERROR' }
   }
 
   revalidatePath(`/${locale}/invoices`)
-  redirect(`/${locale}/invoices`)
+  redirect(`/${locale}/invoices/${createdId}`)
 }
 
 export async function validateInvoiceAction(
@@ -91,4 +96,92 @@ export async function validateInvoiceAction(
   } catch (error) {
     return { error: error instanceof ApiError ? error.code : 'ERROR' }
   }
+}
+
+export async function submitInvoiceAction(
+  locale: string,
+  id: string,
+  _previous: { ok?: boolean; error?: string },
+) {
+  try {
+    await apiFetch(`/invoices/${id}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    })
+    revalidatePath(`/${locale}/invoices`)
+    revalidatePath(`/${locale}/invoices/${id}`)
+    return { ok: true as const }
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+}
+
+export async function transitionInvoiceAction(
+  locale: string,
+  id: string,
+  _previous: { ok?: boolean; error?: string },
+  formData: FormData,
+) {
+  const intent = String(formData.get('intent') ?? '').trim()
+  const [parsedMode, parsedStatus] = intent.includes(':') ? intent.split(':') : ['', '']
+  const status = parsedStatus || String(formData.get('status') ?? '').trim()
+  const mode = parsedMode || String(formData.get('mode') ?? 'validate').trim()
+  const reason = String(formData.get('reason') ?? '').trim()
+
+  try {
+    if (mode === 'dispute') {
+      await apiFetch(`/invoices/${id}/dispute`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    } else {
+      await apiFetch(`/invoices/${id}/validate`, {
+        method: 'POST',
+        body: JSON.stringify({ status, ...(reason ? { reason } : {}) }),
+      })
+    }
+    revalidatePath(`/${locale}/invoices`)
+    revalidatePath(`/${locale}/invoices/${id}`)
+    return { ok: true as const }
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+}
+
+export async function recordPaymentAction(
+  locale: string,
+  id: string,
+  _previous: { ok?: boolean; error?: string },
+  formData: FormData,
+) {
+  const amount = Number(formData.get('amount') ?? 0)
+  const paymentDate = String(formData.get('paymentDate') ?? '').trim()
+  const method = String(formData.get('method') ?? 'virement').trim()
+  const reference = String(formData.get('reference') ?? '').trim() || null
+
+  try {
+    await apiFetch(`/invoices/${id}/payments`, {
+      method: 'POST',
+      body: JSON.stringify({ amount, paymentDate, method, reference }),
+    })
+    revalidatePath(`/${locale}/invoices`)
+    revalidatePath(`/${locale}/invoices/${id}`)
+    return { ok: true as const }
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+}
+
+export async function deleteInvoiceDraftAction(
+  locale: string,
+  id: string,
+  _previous: { error?: string },
+) {
+  try {
+    await apiFetch(`/invoices/${id}`, { method: 'DELETE' })
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+  revalidatePath(`/${locale}/invoices`)
+  redirect(`/${locale}/invoices`)
 }

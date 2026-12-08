@@ -115,14 +115,14 @@ pnpm infra:prod:down
 | 0 | Monorepo, Docker, Prisma, seed, CI de base | livré |
 | 1 | Authentification, RBAC, audit, comptes, tableau de bord, i18n | livré |
 | 2 | Référentiels lieux/compteurs, fiche bilingue | livré |
-| 3 | Relevés, périodes, création de factures | en cours — API relevés/périodes/factures, export CSV, détail, validation séparée |
-| 4 | Validation obligatoire, cycle de vie, exports | en cours — séparation créateur/validateur, export CSV, détail facture |
-| 5 | Assainissement, rapprochement | livré — modules API (règles, alertes, totaux, écarts), pages FR/AR, actions |
+| 3 | Relevés, périodes, création de factures | livré — relevés/périodes avec filtres, création de factures, tarif auto, brouillon/soumission |
+| 4 | Validation obligatoire, cycle de vie, exports, tableau de bord | livré — séparation créateur/validateur, paiements, litiges/annulations/avoirs, fiche imprimable, export CSV FR/AR, dashboard comparatif/filtres |
+| 5 | Assainissement, rapprochement | livré — modules API (règles, alertes auto/manuelles, totaux, écarts), pages FR/AR, actions |
 | 6 | Rapports, documents officiels, correspondances | livré — rapports (synthèse, génération), correspondances (modèles, courriers, envoi), pages FR/AR, tests |
 | 7 | Exercices, corbeille, anomalies, carte | livré — exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes (export/contrôle), carte Leaflet |
-| 8 | Durcissement, performance, UAT | en cours — en-têtes de sécurité, santé 503, accessibilité, recette UAT documentée |
+| 8 | Durcissement, CI, tests, UAT | en cours (code livré) — en-têtes sécurité, santé 503, accessibilité, CI GitHub Actions, tests API/Web ; recette UAT Docker à exécuter |
 
-### Avancement du sprint 2 — 3 décembre 2026
+### Avancement du sprint 2 — 8 décembre 2026
 
 Le registre du parc permet de consulter, rechercher, filtrer, créer et modifier les lieux et compteurs.
 Les changements de statut et d'affectation sont historisés, avec motif et auteur ; les mises à jour
@@ -130,21 +130,20 @@ concurrentes des compteurs sont contrôlées par version. La fiche compteur bili
 du lieu, les coordonnées, les historiques et les totaux disponibles, et peut être imprimée. Le sprint 2
 est considéré comme livré (code + tests unitaires).
 
-### Avancement du sprint 3 — 3 décembre 2026
+### Avancement des sprints 3 et 4 — 8 décembre 2026
 
-API et interface pour les relevés, périodes de facturation et factures :
-- Saisie de relevés avec détection d'incohérences (index décroissant, quantité nulle)
-- Formulaires bilingues de création de relevés et de factures ; périodes créables, modifiables,
-  clôturables et rouvrables
-- Contrôles API des chevauchements, dates, périodes et exercices clôturés
-- Factures avec calcul automatique (eau, assainissement, fixes, autres), cycle de vie complet,
-  séparation créateur/validateur, export CSV et détail avec historique de statut
+API et interface complètes pour les relevés, périodes, factures et tableau de bord :
+- Relevés : filtres combinables (compteur, période, recherche) et raccourci vers la facturation ; détection d'incohérences
+- Périodes : création, modification, clôture et réouverture contrôlées (chevauchements et exercices clôturés)
+- Factures : calcul automatique selon la grille tarifaire active, création en brouillon ou soumission directe, cycle de vie complet (`draft` → `to_verify` → `validated` → `partially_paid`/`paid`/`disputed`/`cancelled`/`credit_note`) avec motif obligatoire sur les transitions sensibles et séparation créateur/validateur
+- Paiements : enregistrement des paiements partiels ou complets, calcul du reste dû et historique
+- Exports et impression : filtres combinables sur `/invoices`, export CSV localisé FR/AR respectant les filtres, fiche facture imprimable bilingue (`/invoices/[id]/print`)
+- Assainissement : création automatique d'alerte lors de la facturation d'une catégorie exonérée
+- Tableau de bord : filtres année/catégorie, comparaison annuelle (N vs N-1), économies d'assainissement et export CSV localisé
 
-La grille tarifaire active est sélectionnée automatiquement selon la catégorie du compteur,
-l'exercice et la date de facture. La consommation reste saisie dans le formulaire ; la recette métier
-FR/AR reste à réaliser.
+Le sprint 3 et le sprint 4 sont livrés côté code et tests unitaires (API : 21 suites / 120 tests ; Web : 6 tests i18n/formats). La recette métier sur pile Docker reste à exécuter.
 
-### Avancement du sprint 5 — 3 décembre 2026
+### Avancement du sprint 5 — 8 décembre 2026
 
 Module assainissement (E7) et rapprochement (E8) livrés côté API et interface :
 
@@ -155,7 +154,7 @@ Module assainissement (E7) et rapprochement (E8) livrés côté API et interface
 
 Le sprint 5 est considéré comme livré (code + tests unitaires).
 
-### Avancement du sprint 6 — 3 décembre 2026
+### Avancement du sprint 6 — 8 décembre 2026
 
 Modules rapports (E10) et correspondances (E11) livrés côté API et interface :
 
@@ -166,7 +165,7 @@ Modules rapports (E10) et correspondances (E11) livrés côté API et interface 
 
 Le sprint 6 est considéré comme livré (code + tests unitaires).
 
-### Avancement du sprint 7 — 3 décembre 2026
+### Avancement du sprint 7 — 8 décembre 2026
 
 Administration (E12) et cartographie (E13) livrées :
 
@@ -188,7 +187,7 @@ d'intégrité ; la restauration complète d'une base reste une opération d'infr
 
 Le sprint 7 est considéré comme livré (code + tests unitaires).
 
-### Avancement du sprint 8 — 3 décembre 2026
+### Avancement du sprint 8 — 8 décembre 2026
 
 Durcissement et préparation de la recette :
 

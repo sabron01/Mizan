@@ -1,7 +1,7 @@
 # Mizan — Recette UAT et durcissement (sprint 8)
 
 **Version** : 1.0
-**Date** : 3 décembre 2026
+**Date** : 8 décembre 2026
 **Périmètre** : version candidate (M4), scénarios UAT du backlog, contrôles de durcissement.
 
 ## 1. Environnement de recette
@@ -14,9 +14,10 @@
 | Comptes | `admin@tataouine.tn`, `responsable@tataouine.tn`, `technique@tataouine.tn`, `financier@tataouine.tn`, `secretariat@tataouine.tn`, `lecture@tataouine.tn` |
 | Mot de passe | `Mizan@2026!+` |
 
-> La pile complète (API + base) n'est pas démarrée dans l'environnement de développement courant
-> (daemon Docker indisponible). Les scénarios ci-dessous sont donc **à exécuter** sur un poste ou un
-> environnement disposant de Docker, après `pnpm db:up`, `pnpm db:migrate`, `pnpm db:seed`.
+> La recette complète n'a pas encore été exécutée dans cet environnement. Le 8 décembre 2026, la
+> connexion au moteur Docker a été refusée. Les scénarios ci-dessous sont donc **à exécuter** sur un
+> poste ou un environnement disposant de Docker, après
+> `pnpm infra:up`, `pnpm db:migrate`, `pnpm db:seed`.
 
 ## 2. Scénarios UAT
 
@@ -65,6 +66,15 @@ Un scénario k6 est fourni dans `perf/k6/smoke.js` pour mesurer les lectures cri
 ```bash
 API_BASE_URL=http://localhost:3001/api/v1 \
 MIZAN_EMAIL=lecture@tataouine.tn MIZAN_PASSWORD='Mizan@2026!+' \
+k6 run perf/k6/smoke.js
+```
+
+Sous PowerShell :
+
+```powershell
+$env:API_BASE_URL = 'http://localhost:3001/api/v1'
+$env:MIZAN_EMAIL = 'lecture@tataouine.tn'
+$env:MIZAN_PASSWORD = 'Mizan@2026!+'
 k6 run perf/k6/smoke.js
 ```
 

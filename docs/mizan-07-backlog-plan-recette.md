@@ -3,7 +3,7 @@
 **Version** : 1.0
 **Périmètre** : version 1 (P1), multi-agent, bilingue FR/AR, validation obligatoire.
 
-**État d'exécution au 3 décembre 2026** : sprints 0, 1, 2, 5, 6 et 7 livrés ; sprints 3 et 4 implémentés, recette restante ; sprint 8 en cours (durcissement livré, recette UAT à exécuter).
+**État d'exécution au 8 décembre 2026** : sprints 0 à 7 livrés côté code et tests unitaires ; sprint 8 livré côté durcissement, CI et tests API/Web, recette UAT Docker à exécuter.
 
 ### État d'exécution
 
@@ -12,12 +12,12 @@
 | 0 | Livré | Socle monorepo, Docker, Prisma, migrations et seed disponibles. |
 | 1 | Livré | Authentification, garde des permissions, gestion des comptes et rôles, audit, tableau de bord, FR/AR. |
 | 2 | Livré | API et interface bilingue : recherche, filtres, création et édition ; historique des statuts et affectations ; fiche imprimable avec historiques et totaux. |
-| 3 | En cours | Relevés (saisie, incohérences), périodes de facturation, factures (création, calcul, cycle de vie, export CSV, détail). Recette métier FR/AR restante. |
-| 4 | En cours | Validation obligatoire (séparation créateur/validateur), export CSV, détail facture avec historique de statut. Dashboard v1 existant. |
-| 5 | Livré | Assainissement (règles, alertes, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
+| 3 | Livré | Relevés (filtres, saisie, incohérences, lien facturation), périodes de facturation, création de factures (brouillon/soumission, tarif auto). |
+| 4 | Livré | Validation obligatoire (séparation créateur/validateur), cycle de vie complet (paiements, litiges, annulation, avoir avec motif), filtres + export CSV FR/AR, fiche imprimable, dashboard comparatif annuel + filtres + export. |
+| 5 | Livré | Assainissement (règles, alertes automatiques et manuelles, totaux) et rapprochement (écarts, seuil, validation, régularisation, réclamation). |
 | 6 | Livré | Rapports (indicateurs, génération, registre) et correspondances (modèles, courriers liés, envoi). |
 | 7 | Livré | Administration complète (exercices, tarifs, corbeille, anomalies, paramètres, sauvegardes export/contrôle) et cartographie (API `/map`, carte Leaflet, filtres, mise à jour des coordonnées). |
-| 8 | En cours | Durcissement (en-têtes, santé 503, accessibilité) et recette UAT documentée. Tests d'intégration, E2E, performance et sécurité à exécuter sur environnement Docker. |
+| 8 | En cours (code livré) | Durcissement (en-têtes, santé 503, accessibilité), CI GitHub Actions (`.github/workflows/ci.yml`), tests API (21 suites, 120 tests) et Web (6 tests i18n/formats). Recette UAT, E2E, performance et sécurité à exécuter sur environnement Docker. |
 
 Les marges restent planifiées. La présence d'un écran ou d'un modèle de données ne signifie pas que le parcours métier associé est terminé.
 
@@ -226,14 +226,17 @@ Les marges restent planifiées. La présence d'un écran ou d'un modèle de donn
 - **M4 (fin Sprint 8)** : version candidate prête pour UAT.
 - **M5** : mise en production.
 
-### État d'avancement — 3 décembre 2026
+### État d'avancement — 8 décembre 2026
 
-Les sprints 0 à 2 et 5 à 7 sont livrés côté code. Le sprint 3 est en cours : saisie des relevés,
-gestion des périodes et création de factures sont disponibles dans l'interface, avec validation des
-périodes côté API. Le tarif est appliqué automatiquement selon la catégorie, l'exercice et la date ;
-la consommation reste saisie manuellement. Le sprint 4 couvre la validation séparée et le cycle de vie
-des factures ; le sprint 8 reste en recette UAT. Les tests API passent (20 suites, 113 tests) ; les
-scénarios métier FR/AR et les tests E2E restent à exécuter sur l'environnement de recette.
+Les sprints 0 à 7 sont livrés côté code et tests unitaires : relevés filtrables avec lien vers la
+facturation, périodes de facturation, cycle de vie complet des factures (brouillon, soumission,
+validation séparée, paiements partiels/complets, contestation, annulation, avoir avec motif),
+filtres et export CSV localisé FR/AR, fiche imprimable bilingue, alerte d'assainissement automatique
+sur catégorie exonérée et tableau de bord avec comparatif annuel, économies et filtres.
+Le sprint 8 dispose du durcissement sécurité, du workflow CI (`.github/workflows/ci.yml`), des tests
+API (21 suites, 120 tests) et Web (6 tests i18n/formats). Les scénarios UAT (`UAT-01` à `UAT-18`),
+les tests d'intégration/E2E et les tests de performance/sécurité restent à exécuter sur
+l'environnement Docker de recette.
 
 ---
 
