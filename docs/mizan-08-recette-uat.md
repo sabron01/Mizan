@@ -49,13 +49,13 @@ identifiant d'enregistrement) dans la dernière colonne.
 
 | ID | Scénario | Préconditions | Étapes clés | Résultat attendu | Statut | Observations |
 |---|---|---|---|---|---|---|
-| UAT-01 | Connexion avec chaque rôle | Comptes seed | Se connecter successivement avec les 6 comptes | Menus et actions conformes à la matrice RBAC | À faire | Les 6 connexions API passent ; menus et actions à valider dans le web. |
+| UAT-01 | Connexion avec chaque rôle | Comptes seed | Se connecter successivement avec les 6 comptes | Menus et actions conformes à la matrice RBAC | KO | 09/12/2026 : connexion web réussie pour les 6 comptes. Le menu « Carte » manque pour l'agent financier alors que la matrice du document 05 accorde `map.read` à ce rôle ; `ROLE_DEFAULT_PERMISSIONS.finance_agent` ne contient pas cette permission. Actions API non vérifiées. |
 | UAT-02 | Agent financier tente de valider une facture | Facture « à vérifier » | Ouvrir la facture en tant que financier | Bouton absent ; `POST /invoices/:id/validate` refusé (403) | À faire | |
 | UAT-03 | Création de facture par l'agent financier | Relevé et période ouverts | Créer une facture | Statut « à vérifier », totaux eau + assainissement + fixes corrects | À faire | |
 | UAT-04 | Validation par le responsable | Facture « à vérifier » créée par un autre | Valider | Statut « validée », validateur et date enregistrés | À faire | |
 | UAT-05 | Le créateur tente de valider sa facture | Facture créée par le responsable | Valider avec le même compte | Refus `SELF_VALIDATION_FORBIDDEN` | À faire | |
 | UAT-06 | Modification d'une facture validée | Facture validée | Tenter une modification | Refus ; annulation/avoir seulement | À faire | |
-| UAT-07 | Bascule FR → AR | Session ouverte | Changer la langue | Interface RTL, libellés arabes, données intactes | À faire | |
+| UAT-07 | Bascule FR → AR | Session ouverte | Changer la langue | Interface RTL, libellés arabes, données intactes | À faire | 09/12/2026 : bascule vers `/ar/dashboard` réussie ; `lang=ar`, `dir=rtl`, navigation et titres en arabe. La comparaison des données FR/AR reste à consigner. |
 | UAT-08 | Génération PDF FR/AR/bilingue | Facture validée | Générer les trois variantes | Rendu correct, montants et dates localisés | À faire | PDF à valider par un arabophone |
 | UAT-09 | Alerte assainissement → réclamation → remboursement | Alerte ouverte | Traiter jusqu'à clôture | Statuts et montants suivis | À faire | |
 | UAT-10 | Écart de rapprochement → régularisation | Écart détecté | Régulariser | Facture liée créée, écart clôturé | À faire | |
