@@ -540,7 +540,21 @@
     "claimedTotal": "Total réclamé",
     "obtainedTotal": "Total obtenu",
     "refundedTotal": "Total remboursé",
-    "pendingTotal": "Reste à traiter"
+    "pendingTotal": "Reste à traiter",
+    "controlTitle": "Contrôle des frais par facture",
+    "controlSubtitle": "Vérification de la présence des frais selon le statut historique du compteur. Aucun montant théorique n'est recalculé.",
+    "controlEmpty": "Aucune facture à contrôler.",
+    "period": "Période facturée",
+    "expectedStatus": "Statut attendu",
+    "controlStatus": "Résultat",
+    "meterStatus_applicable": "Assujetti",
+    "meterStatus_exempt": "Exempté",
+    "meterStatus_to_verify": "À vérifier",
+    "meterStatus_status_change_during_period": "Changement pendant la période",
+    "control_compliant": "Conforme",
+    "control_missing_charge": "Frais absents",
+    "control_unjustified_charge": "Frais indus",
+    "control_manual_review": "Contrôle manuel"
   },
   "reconciliation": {
     "title": "Rapprochement",
