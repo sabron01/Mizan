@@ -32,7 +32,10 @@ export class SonedeReconciliationService {
     if (start.currentIndex === null || end.currentIndex === null) {
       throw new BadRequestException({ code: 'REAL_READING_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
     }
-    if (new Prisma.Decimal(end.currentIndex).lt(start.currentIndex)) {
+    // Keep the validated non-null indexes in local variables for TypeScript narrowing.
+    const startIndex = start.currentIndex
+    const endIndex = end.currentIndex
+    if (new Prisma.Decimal(endIndex).lt(startIndex)) {
       throw new BadRequestException({ code: 'NEGATIVE_ACTUAL_CONSUMPTION', message: 'Le nouvel index est inférieur à l’ancien index.' })
     }
 
@@ -59,7 +62,7 @@ export class SonedeReconciliationService {
       throw new BadRequestException({ code: 'INVOICE_SEQUENCE_EMPTY', message: 'Aucune facture ne couvre l’intervalle entre ces deux lectures.' })
     }
 
-    const actual = new Prisma.Decimal(end.currentIndex).minus(start.currentIndex)
+    const actual = new Prisma.Decimal(endIndex).minus(startIndex)
     const billedAmount = invoices.reduce((sum, invoice) => sum.plus(invoice.waterAmount), new Prisma.Decimal(0))
     const intermediate = invoices.slice(0, -1)
     const closingInvoice = invoices[invoices.length - 1]
@@ -185,8 +188,8 @@ export class SonedeReconciliationService {
           meterId: input.meterId,
           startReadingId: start.id,
           endReadingId: end.id,
-          startIndex: new Prisma.Decimal(start.currentIndex),
-          endIndex: new Prisma.Decimal(end.currentIndex),
+          startIndex: new Prisma.Decimal(startIndex),
+          endIndex: new Prisma.Decimal(endIndex),
           actualConsumptionM3: actual,
           billedWaterAmount: billedAmount,
           theoreticalWaterAmount: theoreticalTotal,
