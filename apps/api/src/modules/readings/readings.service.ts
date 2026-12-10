@@ -90,18 +90,18 @@ export class ReadingsService {
     if (input.periodId) await this.ensureOpenPeriod(input.periodId, input.readingDate)
 
     let quantity: number | null = null
-    if (
-      input.previousIndex !== null &&
-      input.previousIndex !== undefined &&
-      input.currentIndex !== null &&
-      input.currentIndex !== undefined
-    ) {
+    if (input.source === 'estimated') {
+      if (input.quantity === null || input.quantity === undefined || input.quantity < 0) {
+        throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
+      }
+      quantity = input.quantity
+    } else {
+      if (input.previousIndex == null || input.currentIndex == null) {
+        throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
+      }
       quantity = Number(input.currentIndex) - Number(input.previousIndex)
       if (quantity < 0) {
-        throw new BadRequestException({
-          code: 'INCONSISTENT_INDEX',
-          message: "L'index courant doit être supérieur ou égal à l'index précédent.",
-        })
+        throw new BadRequestException({ code: 'INCONSISTENT_INDEX', message: "L'index courant doit être supérieur ou égal à l'index précédent." })
       }
     }
 
@@ -143,7 +143,7 @@ export class ReadingsService {
         readingDate: input.readingDate,
         previousIndex: input.previousIndex ?? null,
         currentIndex: input.currentIndex ?? null,
-        quantity: quantity ?? undefined,
+        quantity,
         source: input.source,
         agentId: input.agentId ?? null,
         notes: input.notes ?? null,
@@ -174,19 +174,23 @@ export class ReadingsService {
     const readingDate = input.readingDate ?? before.readingDate
     if (periodId) await this.ensureOpenPeriod(periodId, readingDate)
 
-    let quantity: number | undefined = undefined
-    if (input.previousIndex !== undefined || input.currentIndex !== undefined) {
-      const prev = input.previousIndex ?? before.previousIndex
-      const curr = input.currentIndex ?? before.currentIndex
-      if (prev !== null && curr !== null) {
-        quantity = Number(curr) - Number(prev)
-        if (quantity < 0) {
-          throw new BadRequestException({
-            code: 'INCONSISTENT_INDEX',
-            message: "L'index courant doit être supérieur ou égal à l'index précédent.",
-          })
-        }
+    const nextSource = input.source ?? before.source
+    const prev = input.previousIndex !== undefined ? input.previousIndex : before.previousIndex
+    const curr = input.currentIndex !== undefined ? input.currentIndex : before.currentIndex
+    let quantity: number | null | undefined
+    if (nextSource === 'estimated') {
+      if (input.quantity === undefined && before.source !== 'estimated') {
+        throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
       }
+      quantity = input.quantity !== undefined ? input.quantity : Number(before.quantity)
+      if (quantity == null || quantity < 0) throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
+      if (input.previousIndex !== undefined || input.currentIndex !== undefined) {
+        throw new BadRequestException({ code: 'ESTIMATED_READING_HAS_NO_REAL_INDEX', message: 'Un relevé estimé ne comporte pas d’index réel.' })
+      }
+    } else if (input.source !== undefined || input.previousIndex !== undefined || input.currentIndex !== undefined) {
+      if (prev == null || curr == null) throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
+      quantity = Number(curr) - Number(prev)
+      if (quantity < 0) throw new BadRequestException({ code: 'INCONSISTENT_INDEX', message: "L'index courant doit être supérieur ou égal à l'index précédent." })
     }
 
     const reading = await this.prisma.reading.update({
