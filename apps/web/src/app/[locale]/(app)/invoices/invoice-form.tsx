@@ -113,11 +113,11 @@ export function InvoiceForm({
         <input name="dueDate" type="date" className="input mt-1" />
       </label>
       <label className="label">
-        Mode de facturation SONEDE
+        {t('readingMode')}
         <select name="readingMode" value={readingMode} onChange={(event) => setReadingMode(event.target.value)} className="input mt-1">
-          <option value="actual_index">Index réel</option>
-          <option value="estimated_index">Index estimé</option>
-          <option value="no_new_index">Sans nouvel index</option>
+          <option value="actual_index">{t('actualIndexMode')}</option>
+          <option value="estimated_index">{t('estimatedIndexMode')}</option>
+          <option value="no_new_index">{t('noNewIndexMode')}</option>
         </select>
       </label>
       <label className="label">
@@ -137,11 +137,11 @@ export function InvoiceForm({
       {readingMode === 'actual_index' && (
         <>
           <label className="label">
-            Index précédent
+            {t('previousRealIndex')}
             <input name="previousIndex" type="number" min="0" step="0.001" required className="input mt-1" />
           </label>
           <label className="label">
-            Nouvel index réel
+            {t('currentRealIndex')}
             <input name="currentIndex" type="number" min="0" step="0.001" required className="input mt-1" />
           </label>
         </>
@@ -152,16 +152,16 @@ export function InvoiceForm({
       </label>
       {readingMode === 'no_new_index' && (
         <label className="label">
-          Montant eau SONEDE (DT)
+          {t('sonedeWaterAmount')}
           <input name="waterAmount" type="number" min="0" step="0.001" required value={waterAmountInput} onChange={(event) => setWaterAmountInput(event.target.value)} className="input mt-1" />
         </label>
       )}
       <label className="label">
-        Début de période SONEDE
+        {t('sonedePeriodStart')}
         <input name="periodStart" type="date" className="input mt-1" />
       </label>
       <label className="label">
-        Fin de période SONEDE
+        {t('sonedePeriodEnd')}
         <input name="periodEnd" type="date" className="input mt-1" />
       </label>
       <label className="label">
