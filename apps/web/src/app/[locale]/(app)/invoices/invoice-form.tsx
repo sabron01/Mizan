@@ -158,11 +158,11 @@ export function InvoiceForm({
       )}
       <label className="label">
         {t('sonedePeriodStart')}
-        <input name="periodStart" type="date" className="input mt-1" />
+        <input name="periodStart" type="date" required className="input mt-1" />
       </label>
       <label className="label">
         {t('sonedePeriodEnd')}
-        <input name="periodEnd" type="date" className="input mt-1" />
+        <input name="periodEnd" type="date" required className="input mt-1" />
       </label>
       <label className="label">
         {t('sanitationAmount')}
