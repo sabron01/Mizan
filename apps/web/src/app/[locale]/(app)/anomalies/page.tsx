@@ -39,7 +39,8 @@ export default async function AnomaliesPage({ params, searchParams }: {
   ])
   const rows = result?.data ?? []
   const meters = metersResult?.data ?? []
-  const labels: Record<string, string> = Object.fromEntries(Object.entries(STATUS_LABEL).map(([key, value]) => [key, t(value)]))
+  const labels: Record<string, string> = { new: t('new'), in_progress: t('inProgress'), pending_validation: t('pendingValidation'), closed: t('closed'), rejected: t('rejected') }
+  const actionLabels: Record<string, string> = { in_progress: t('action_in_progress'), pending_validation: t('action_pending_validation'), closed: t('action_closed'), rejected: t('action_rejected') }
 
   return (
     <div className="space-y-5">
@@ -123,7 +124,7 @@ export default async function AnomaliesPage({ params, searchParams }: {
                       <label className="label min-w-56 flex-1">{next === 'closed' ? t('validationComment') : next === 'rejected' ? t('rejectionReason') : t('actionComment')}
                         <input name="comment" required minLength={1} maxLength={2000} className="input mt-1" placeholder={t('commentPlaceholder')} />
                       </label>
-                      <button type="submit" className={next === 'rejected' ? 'btn-ghost' : 'btn-primary'}>{t(`action_${next}`)}</button>
+                      <button type="submit" className={next === 'rejected' ? 'btn-ghost' : 'btn-primary'}>{actionLabels[next]}</button>
                     </form>)}
                   </div>
                 )}
