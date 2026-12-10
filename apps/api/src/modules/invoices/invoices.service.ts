@@ -157,6 +157,16 @@ export class InvoicesService {
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
     let lines = input.lines
+    if (input.readingMode === 'actual_index') {
+      if (input.previousIndex == null || input.currentIndex == null || input.currentIndex < input.previousIndex) {
+        throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les index réels sont obligatoires et cohérents.' })
+      }
+      const indexedQuantity = input.currentIndex - input.previousIndex
+      if (input.billedConsumptionM3 != null && Math.abs(input.billedConsumptionM3 - indexedQuantity) > 0.001) {
+        throw new BadRequestException({ code: 'BILLED_QUANTITY_MISMATCH', message: 'La quantité facturée doit correspondre à la différence entre les index réels.' })
+      }
+      lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
+    }
     if (input.periodId) {
       const period = await this.prisma.billingPeriod.findUnique({
         where: { id: input.periodId },
