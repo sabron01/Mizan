@@ -68,7 +68,8 @@
     "tariffs": "التعريفات",
     "trash": "سلة المحذوفات",
     "backups": "النسخ الاحتياطية",
-    "primary": "التنقل الرئيسي"
+    "primary": "التنقل الرئيسي",
+    "anomalies": "الإخلالات"
   },
   "auth": {
     "title": "تسجيل الدخول",
@@ -783,5 +784,40 @@
     "errorText": "تعذّر إتمام العملية. يمكنك إعادة المحاولة أو الرجوع لاحقًا.",
     "reference": "المرجع:",
     "retry": "إعادة المحاولة"
+  },
+  "anomalies": {
+    "title": "متابعة الإخلالات",
+    "subtitle": "عدد الإخلالات المسجلة: {count}.",
+    "search": "بحث",
+    "searchPlaceholder": "النوع أو الوصف أو العداد",
+    "status": "الحالة",
+    "allStatuses": "كل الحالات",
+    "filter": "تصفية",
+    "createTitle": "التصريح بإخلال",
+    "meter": "العداد",
+    "selectMeter": "اختر عدادا",
+    "type": "نوع الإخلال",
+    "typePlaceholder": "مثال: فرق في الفوترة",
+    "description": "الوصف",
+    "create": "تسجيل الإخلال",
+    "createdAt": "تاريخ التسجيل",
+    "createdBy": "صرّح به",
+    "history": "سجل الإجراءات",
+    "system": "النظام",
+    "actionComment": "تعليق المعالجة",
+    "validationComment": "تعليق المصادقة",
+    "rejectionReason": "سبب الرفض",
+    "commentPlaceholder": "صف الإجراء المنجز",
+    "action_in_progress": "تولي المعالجة",
+    "action_pending_validation": "إحالته للمصادقة",
+    "action_closed": "المصادقة والغلق",
+    "action_rejected": "رفض وإرجاع",
+    "new": "جديد",
+    "inProgress": "قيد المعالجة",
+    "pendingValidation": "في انتظار المصادقة",
+    "closed": "مغلق",
+    "rejected": "مرفوض",
+    "empty": "لا توجد إخلالات حسب معايير البحث.",
+    "unavailable": "تعذر تحميل الإخلالات."
   }
 }
