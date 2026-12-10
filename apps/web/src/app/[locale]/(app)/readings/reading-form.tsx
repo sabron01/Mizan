@@ -28,6 +28,8 @@ export function ReadingForm({
   const [state, formAction, pending] = useActionState(action, {} as { error?: string })
   const errorKey: Record<string, string> = {
     INCONSISTENT_INDEX: 'inconsistentIndex',
+    REAL_INDEX_REQUIRED: 'realIndexRequired',
+    ESTIMATED_QUANTITY_REQUIRED: 'estimatedQuantityRequired',
     INDEX_REGRESSION: 'indexRegression',
     DUPLICATE_READING: 'duplicateReading',
     PERIOD_CLOSED: 'periodClosed',
