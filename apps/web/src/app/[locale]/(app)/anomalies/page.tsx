@@ -16,10 +16,6 @@ interface AnomalyRow {
   events: { id: string; eventType: string; oldStatus: string | null; newStatus: string | null; comment: string | null; createdAt: string; actor: { firstName: string; lastName: string } | null }[]
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  new: 'new', in_progress: 'inProgress', pending_validation: 'pendingValidation', closed: 'closed', rejected: 'rejected',
-}
-
 export default async function AnomaliesPage({ params, searchParams }: {
   params: Promise<{ locale: string }>
   searchParams: Promise<{ status?: string; q?: string }>
