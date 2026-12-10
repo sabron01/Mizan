@@ -768,7 +768,9 @@ export class InvoicesService {
         : (inv.period?.labelFr ?? inv.period?.labelAr ?? ''),
       inv.invoiceDate.toISOString().slice(0, 10),
       inv.dueDate?.toISOString().slice(0, 10) ?? '',
-      Number(inv.quantityM3).toFixed(3),
+      inv.readingMode
+        ? (inv.billedConsumptionM3 == null ? '' : Number(inv.billedConsumptionM3).toFixed(3))
+        : Number(inv.quantityM3).toFixed(3),
       Number(inv.totalAmount).toFixed(3),
       Number(inv.paidAmount).toFixed(3),
       (Number(inv.totalAmount) - Number(inv.paidAmount)).toFixed(3),
