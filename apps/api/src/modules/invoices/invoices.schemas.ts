@@ -62,6 +62,9 @@ export const invoiceSchema = z.object({
   if (value.readingMode === 'no_new_index' && value.billedConsumptionM3 != null) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['billedConsumptionM3'], message: 'NO_NEW_INDEX_QUANTITY_MUST_BE_UNKNOWN' })
   }
+  if (value.readingMode === 'no_new_index' && value.waterAmount === undefined) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['waterAmount'], message: 'WATER_AMOUNT_REQUIRED' })
+  }
 })
 
 export const updateInvoiceSchema = z.object({
