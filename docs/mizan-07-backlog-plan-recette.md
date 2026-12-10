@@ -366,3 +366,57 @@ Une story est prête si :
 - Mesure des gains : économies obtenues, délais de validation, qualité des données.
 - Test de restauration mensuel.
 - Revue de sécurité trimestrielle.
+
+---
+
+## 11. Épic E16 — Audit avancé de la facturation SONEDE (spécification approuvée)
+
+**Priorité proposée : P1 pour la fiabilisation du suivi SONEDE.** Cet épic est un ajout au backlog ; son ajout ne modifie pas rétroactivement l'état « livré » des sprints précédents.
+
+| ID | User story | Critères d'acceptation |
+|---|---|---|
+| E16.1 | En tant qu'agent, je veux définir un calendrier propre à chaque compteur. | Mois de départ, cycle de 3 mois par défaut, historique et date d'effet ; périodes pouvant traverser deux années. |
+| E16.2 | Je veux enregistrer la période réellement couverte sur la facture. | Dates début/fin sur la facture, indépendantes de l'exercice comptable. |
+| E16.3 | Je veux détecter une facture manquante. | Alerte après 30 jours par défaut au-delà de la période attendue ; délai configurable et alerte idempotente. |
+| E16.4 | Je veux distinguer les types d'index. | Lecture réelle, index estimé, sans nouvel index. |
+| E16.5 | Je veux conserver les quantités déclarées et réelles. | Quantité SONEDE immuable ; quantité absente NULL ; quantité réelle distincte et ultérieure. |
+| E16.6 | Je veux rapprocher une séquence entre deux lectures réelles. | Inclure toutes les factures, y compris celle de clôture ; comparer volume réel et montants d'eau uniquement. |
+| E16.7 | Je veux appliquer la règle hybride aux factures provisoires. | Quantités intermédiaires connues conservées ; solde sur facture de clôture ; quantité inconnue = contrôle manuel. |
+| E16.8 | Je veux paramétrer des grilles tarifaires par paliers. | Grille individuelle prioritaire sur catégorie ; tarifs historisés ; prix du palier atteint appliqué à tous les m³ ; calcul par facture. |
+| E16.9 | Je veux contrôler les changements tarifaires au milieu d'une séquence. | Sans index intermédiaire, aucun partage automatique ; contrôle manuel. |
+| E16.10 | Je veux contrôler l'assainissement par compteur. | Statut Applicable/Exonéré/À vérifier, historique daté ; changement en cours de période = contrôle manuel. |
+| E16.11 | Je veux traiter les anomalies avec validation hiérarchique. | Agent analyse et soumet ; responsable clôture ou rejette ; événements historisés. |
+| E16.12 | Je veux consulter les résultats d'audit. | Écart en m³ et DT, montants eau uniquement, anomalies explicables et traçables. |
+
+### Découpage de réalisation recommandé
+
+1. **Lot A — données et calendrier** : dates de période sur facture, calendrier individuel historisé, compatibilité exercices.
+2. **Lot B — factures et index** : types de lecture, quantités nullable et séparation SONEDE/réelle, statut provisoire.
+3. **Lot C — tarification** : grilles, paliers non marginaux, affectation compteur/catégorie, historique.
+4. **Lot D — rapprochement** : séquences entre lectures réelles, règle hybride, exclusion des frais hors eau.
+5. **Lot E — assainissement et alertes** : statut individuel historisé, facture manquante, changements en cours de période.
+6. **Lot F — anomalies** : workflow agent/responsable, journal des événements, écrans et rapports.
+
+Dépendances : audit préalable du schéma et des usages de `BillingPeriod`/ `Invoice.periodId`, analyse des données historiques, règles tarifaires officielles à saisir par les administrateurs. Aucune implémentation ne doit supposer des tarifs non fournis.
+
+### Scénarios UAT additionnels
+
+| ID | Scénario | Résultat attendu |
+|---|---|---|
+| UAT-19 | Calendrier individuel Janvier, cycle 3 mois | Périodes Jan–Mars, Avr–Juin, etc. |
+| UAT-20 | Calendrier démarrant en décembre | Période Décembre–Février correctement générée sur deux années. |
+| UAT-21 | Modification du calendrier à une date d'effet | Anciennes périodes inchangées ; nouveau calendrier appliqué à compter de la date d'effet. |
+| UAT-22 | Facture absente après fin de période + délai | Alerte créée à J+31 avec délai par défaut de 30 jours ; pas de doublon. |
+| UAT-23 | Facture sans nouvel index | Type `no_new_index`, facture provisoire, aucun index inventé. |
+| UAT-24 | Facture sans quantité m³ | Quantité NULL, montant d'eau conservé, jamais assimilée à zéro. |
+| UAT-25 | Quantité SONEDE et quantité réelle ultérieure | Les deux valeurs sont conservées distinctement. |
+| UAT-26 | Rapprochement entre deux lectures réelles | Différence d'index et toutes les factures de la séquence, facture de clôture comprise. |
+| UAT-27 | Rapprochement avec factures provisoires connues | Quantités intermédiaires conservées ; solde réel affecté à la facture de clôture. |
+| UAT-28 | Rapprochement avec quantité intermédiaire inconnue | Vérification manuelle ; aucune répartition inventée. |
+| UAT-29 | Rapprochement traversant un changement tarifaire sans index intermédiaire | Contrôle manuel ; aucune répartition automatique. |
+| UAT-30 | Application du palier non marginal | Pour 50 m³ au palier 0,800 DT/m³, montant théorique = 40,000 DT. |
+| UAT-31 | Priorité de grille individuelle | La grille du compteur prévaut sur celle de sa catégorie ; sinon catégorie ; sinon anomalie. |
+| UAT-32 | Contrôle du statut d'assainissement | Applicable = frais présents ; Exonéré = frais absents ; À vérifier = contrôle manuel. |
+| UAT-33 | Changement de statut d'assainissement pendant la période | Anomalie de contrôle manuel, sans proratisation automatique. |
+| UAT-34 | Clôture d'une anomalie | L'agent soumet ; le responsable clôture ou rejette ; chaque action est historisée. |
+
