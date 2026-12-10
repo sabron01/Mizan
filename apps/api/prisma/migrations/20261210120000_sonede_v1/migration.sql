@@ -349,7 +349,7 @@ ALTER TABLE "billing_alerts"
   ADD CONSTRAINT "billing_alerts_period_check" CHECK ("expected_period_end" > "expected_period_start");
 
 -- A tariff grid must contain ordered, contiguous bands and exactly one final unbounded band.
-CREATE FUNCTION "check_tariff_grid_bands"() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION "check_tariff_grid_bands"() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   grid_id TEXT;
   band_count INTEGER;
@@ -387,7 +387,7 @@ BEGIN
   END IF;
   RETURN NULL;
 END;
-$;
+$$;
 CREATE CONSTRAINT TRIGGER "tariff_bands_grid_integrity_check"
   AFTER INSERT OR UPDATE OR DELETE ON "tariff_bands"
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "check_tariff_grid_bands"();
@@ -396,17 +396,17 @@ CREATE CONSTRAINT TRIGGER "tariff_grids_bands_integrity_check"
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "check_tariff_grid_bands"();
 
 -- Every SONEDE tariff snapshot is immutable from insertion onward.
-CREATE FUNCTION "prevent_tariff_snapshot_mutation"() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION "prevent_tariff_snapshot_mutation"() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   RAISE EXCEPTION 'Invoice tariff snapshots are immutable; create a new version instead';
 END;
-$;
+$$;
 CREATE TRIGGER "invoice_tariff_snapshots_immutable"
   BEFORE UPDATE OR DELETE ON "invoice_tariff_snapshots"
   FOR EACH ROW EXECUTE FUNCTION "prevent_tariff_snapshot_mutation"();
 
 -- Enforce same-meter consistency for anomaly links.
-CREATE FUNCTION "check_anomaly_meter_links"() RETURNS trigger LANGUAGE plpgsql AS $
+CREATE FUNCTION "check_anomaly_meter_links"() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF NEW."invoice_id" IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM "invoices" i WHERE i."id" = NEW."invoice_id" AND i."meter_id" = NEW."meter_id"
@@ -416,7 +416,7 @@ BEGIN
   ) THEN RAISE EXCEPTION 'Anomaly reconciliation run must belong to the anomaly meter'; END IF;
   RETURN NEW;
 END;
-$;
+$$;
 CREATE TRIGGER "anomalies_meter_links_check"
   BEFORE INSERT OR UPDATE OF "meter_id", "invoice_id", "reconciliation_run_id" ON "anomalies"
   FOR EACH ROW EXECUTE FUNCTION "check_anomaly_meter_links"();
@@ -435,15 +435,15 @@ CREATE TRIGGER "invoice_tariff_snapshots_band_grid_check"
   FOR EACH ROW EXECUTE FUNCTION "check_snapshot_band_grid"();
 
 -- Refuse invalid legacy tariff periods before conversion.
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM "tariffs" WHERE "valid_to" IS NOT NULL AND "valid_to" <= "valid_from") THEN
     RAISE EXCEPTION 'SONEDE v1.0 aborted: legacy tariffs contain empty or reversed validity periods';
   END IF;
-END $;
+END $$;
 
 -- Refuse ambiguous legacy tariffs before any conversion writes occur.
-DO $
+DO $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM "tariffs" a JOIN "tariffs" b
