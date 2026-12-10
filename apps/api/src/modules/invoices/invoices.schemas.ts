@@ -76,6 +76,9 @@ export const invoiceSchema = z.object({
   }
   if (value.readingMode === 'no_new_index') {
     const waterLine = value.lines.find((line) => line.type === 'water')
+    if (waterLine?.quantity != null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'NO_NEW_INDEX_QUANTITY_MUST_BE_UNKNOWN' })
+    }
     if (waterLine?.amount === undefined || (value.waterAmount !== undefined && Math.abs(waterLine.amount - value.waterAmount) > 0.001)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'WATER_LINE_AMOUNT_MISMATCH' })
     }
