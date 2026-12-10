@@ -101,7 +101,7 @@ export default async function ReconciliationPage({
                 </tr></thead>
                 <tbody>{runs.map((run) => (
                   <tr key={run.id} className="hover:bg-slate-50/60">
-                    <td className="td font-medium text-slate-900">{run.meter.code}</td>
+                    <td className="td font-medium text-slate-900"><Link href={`/${locale}/reconciliation/runs/${run.id}`} className="text-blue-700 hover:underline">{run.meter.code}</Link></td>
                     <td className="td text-xs text-slate-600">{new Date(run.startReading.readingDate).toLocaleDateString(l)}</td>
                     <td className="td text-xs text-slate-600">{new Date(run.endReading.readingDate).toLocaleDateString(l)}</td>
                     <td className="td text-end">{Number(run.actualConsumptionM3).toFixed(3)}</td>
