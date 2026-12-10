@@ -366,7 +366,9 @@
     "filterApply": "تصفية",
     "filterReset": "إعادة ضبط",
     "createInvoice": "فاتورة",
-    "estimatedQuantityHint": "أدخل الكمية التقديرية دون إدخال مؤشر حقيقي."
+    "estimatedQuantityHint": "أدخل الكمية التقديرية دون إدخال مؤشر حقيقي.",
+    "estimatedQuantityRequired": "الكمية التقديرية إجبارية.",
+    "realIndexRequired": "يجب إدخال المؤشرين الحقيقيين."
   },
   "invoices": {
     "title": "الفواتير",
@@ -456,7 +458,13 @@
       "provisional": "فاتورة مؤقتة",
       "periodStart": "بداية الفترة",
       "periodEnd": "نهاية الفترة"
-    }
+    },
+    "realIndexRequired": "يجب إدخال مؤشرين حقيقيين ومتناسقين.",
+    "billedQuantityMismatch": "يجب أن تطابق الكمية المفوترة الفرق بين المؤشرين.",
+    "estimatedQuantityRequired": "الكمية التقديرية إجبارية.",
+    "waterAmountRequired": "مبلغ استهلاك الماء من الشركة إجباري عند عدم وجود مؤشر جديد.",
+    "invoicePeriodRequired": "تاريخا فترة الفوترة إجباريان.",
+    "invalidInvoicePeriod": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية."
   },
   "sanitation": {
     "title": "التطهير",
