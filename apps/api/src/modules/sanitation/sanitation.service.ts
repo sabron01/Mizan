@@ -13,6 +13,7 @@ import {
   updateSanitationAlertSchema,
   sanitationRuleSchema,
   updateSanitationRuleSchema,
+  meterSanitationStatusSchema,
 } from './sanitation.schemas'
 
 type SanitationAlertInput = z.infer<typeof sanitationAlertSchema>
@@ -305,7 +306,7 @@ export class SanitationService {
     }
   }
 
-  async createMeterStatus(meterId: string, input: z.infer<typeof import('./sanitation.schemas').meterSanitationStatusSchema>, actorId: string) {
+  async createMeterStatus(meterId: string, input: z.infer<typeof meterSanitationStatusSchema>, actorId: string) {
     const meter = await this.prisma.meter.findUnique({
       where: { id: meterId, deletedAt: null },
       select: { id: true },
