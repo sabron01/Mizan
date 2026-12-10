@@ -48,6 +48,9 @@ export const invoiceSchema = z.object({
   sonedeInvoiceNumber: z.string().trim().max(100).optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
 }).superRefine((value, ctx) => {
+  if (value.readingMode && !value.lines.some((line) => line.type === 'water')) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lines'], message: 'WATER_LINE_REQUIRED' })
+  }
   if (value.readingMode && (!value.periodStart || !value.periodEnd)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['periodStart'], message: 'INVOICE_PERIOD_REQUIRED' })
   }
