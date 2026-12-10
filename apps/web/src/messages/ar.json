@@ -592,7 +592,16 @@
     "readingInterval": "الفترة بين القراءتين الفعليتين",
     "includedInvoices": "الفواتير المشمولة في المطابقة",
     "invoice": "الفاتورة",
-    "allocatedActual": "الكمية الفعلية الموزعة"
+    "allocatedActual": "الكمية الفعلية الموزعة",
+    "createRunTitle": "بدء المطابقة",
+    "createRunSubtitle": "اختر عدادًا ثم قراءتين فعليتين متتاليتين.",
+    "selectMeter": "اختر العداد",
+    "loadReadings": "تحميل القراءات",
+    "selectReading": "اختر قراءة فعلية",
+    "calculateRun": "احتساب المطابقة",
+    "createRunError": "تعذر احتساب المطابقة. تحقق من القراءات والفواتير والتعريفات.",
+    "createRunSuccess": "تم تسجيل المطابقة.",
+    "meterNotFound": "العداد غير موجود."
   },
   "correspondence": {
     "title": "المراسلات",
