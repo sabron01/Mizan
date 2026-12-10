@@ -41,5 +41,5 @@ La page Rapprochement permet de sélectionner un compteur, charger ses lectures 
 ## Limites à vérifier
 
 - Les cas où une facture chevauche une date d'effet tarifaire doivent rester en revue manuelle si le tarif ne peut pas être attribué sans ambiguïté.
-- La règle d'arrondi monétaire doit être confirmée par la maîtrise d'ouvrage avant la validation métier finale.
+- Implémentation actuelle : montant théorique arrondi à 3 décimales avec arrondi au plus proche (half-up), conformément à l'échelle DECIMAL(12,3). Cette convention reste à confirmer par la maîtrise d'ouvrage avant la validation métier finale.
 - Aucun test d'exécution, build, validation Prisma ou migration n'a été lancé dans le cadre de cette modification.
