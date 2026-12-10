@@ -182,7 +182,7 @@ export class ReadingsService {
       if (input.quantity === undefined && before.source !== 'estimated') {
         throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
       }
-      quantity = input.quantity !== undefined ? input.quantity : Number(before.quantity)
+      quantity = input.quantity !== undefined ? input.quantity : (before.quantity == null ? null : Number(before.quantity))
       if (quantity == null || quantity < 0) throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
       if (input.previousIndex !== undefined || input.currentIndex !== undefined) {
         throw new BadRequestException({ code: 'ESTIMATED_READING_HAS_NO_REAL_INDEX', message: 'Un relevé estimé ne comporte pas d’index réel.' })
