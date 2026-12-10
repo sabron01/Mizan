@@ -27,6 +27,16 @@ interface SanitationTotals {
   pendingAmount: number
 }
 
+interface SanitationCheckRow {
+  invoice: { id: string; number: string; periodStart: string | null; periodEnd: string | null; sanitationAmount: number }
+  meter: { id: string; code: string; sonedeNumber: string | null }
+  expectedStatus: string
+  hasSanitationCharge: boolean
+  chargedAmount: number
+  controlStatus: 'compliant' | 'missing_charge' | 'unjustified_charge' | 'manual_review'
+  reason: string
+}
+
 export default async function SanitationPage({
   params,
   searchParams,
@@ -47,11 +57,13 @@ export default async function SanitationPage({
   if (status) query.set('status', status)
   if (filters.q?.trim()) query.set('q', filters.q.trim())
 
-  const [alerts, totals] = await Promise.all([
+  const [alerts, totals, checks] = await Promise.all([
     apiFetch<Paginated<SanitationAlertRow>>(`/sanitation?${query}`).catch(() => null),
     apiFetch<SanitationTotals>(`/sanitation/totals?${query}`).catch(() => null),
+    apiFetch<Paginated<SanitationCheckRow>>('/sanitation/checks?pageSize=100').catch(() => null),
   ])
   const rows = alerts?.data ?? []
+  const checkRows = checks?.data ?? []
 
   return (
     <div className="space-y-5">
@@ -98,6 +110,53 @@ export default async function SanitationPage({
           </div>
         </div>
       )}
+
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">{t('controlTitle')}</h3>
+          <p className="mt-1 text-sm text-slate-500">{t('controlSubtitle')}</p>
+        </div>
+        {!checks ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('unavailable')}</div>
+        ) : checkRows.length === 0 ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('controlEmpty')}</div>
+        ) : (
+          <div className="card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead><tr>
+                  <th className="th">{t('invoice')}</th>
+                  <th className="th">{t('meter')}</th>
+                  <th className="th">{t('period')}</th>
+                  <th className="th">{t('expectedStatus')}</th>
+                  <th className="th text-end">{t('amount')}</th>
+                  <th className="th">{t('controlStatus')}</th>
+                  <th className="th">{t('reason')}</th>
+                </tr></thead>
+                <tbody>
+                  {checkRows.map((check) => (
+                    <tr key={check.invoice.id}>
+                      <td className="td font-medium">{check.invoice.number}</td>
+                      <td className="td">{check.meter.code}</td>
+                      <td className="td text-xs">{check.invoice.periodStart && check.invoice.periodEnd
+                        ? `${formatDate(check.invoice.periodStart, l)} – ${formatDate(check.invoice.periodEnd, l)}`
+                        : '—'}</td>
+                      <td className="td">{t(`meterStatus_${check.expectedStatus}`) ?? check.expectedStatus}</td>
+                      <td className="td text-end">{formatAmount(check.chargedAmount, l)}</td>
+                      <td className="td">
+                        <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${checkColor(check.controlStatus)}`}>
+                          {t(`control_${check.controlStatus}`) ?? check.controlStatus}
+                        </span>
+                      </td>
+                      <td className="td text-xs text-slate-600">{check.reason}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
 
       {!alerts ? (
         <div className="card py-12 text-center text-sm text-slate-500">{t('unavailable')}</div>
@@ -171,5 +230,14 @@ function statusColor(status: string) {
     case 'refunded': return 'bg-emerald-50 text-emerald-700'
     case 'rejected': return 'bg-slate-100 text-slate-500'
     default: return 'bg-slate-100 text-slate-500'
+  }
+}
+
+function checkColor(status: string) {
+  switch (status) {
+    case 'compliant': return 'bg-emerald-50 text-emerald-700'
+    case 'missing_charge':
+    case 'unjustified_charge': return 'bg-rose-50 text-rose-700'
+    default: return 'bg-amber-50 text-amber-700'
   }
 }
