@@ -38,6 +38,12 @@ export class ReconciliationController {
 
   // ---------- SONEDE reconciliation runs ----------
 
+  @Get('runs')
+  @RequirePermissions('reconciliation.read')
+  listAllSonedeRuns() {
+    return this.sonedeReconciliation.listAllRuns()
+  }
+
   @Post('runs')
   @RequirePermissions('reconciliation.update')
   createSonedeRun(
