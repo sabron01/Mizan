@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { ApiError, apiFetch } from '@/lib/api'
 
-export async function createAnomalyAction(locale: string, _previous: { ok?: boolean; error?: string }, formData: FormData) {
+export async function createAnomalyAction(locale: string, formData: FormData) {
   const body = {
     meterId: String(formData.get('meterId') ?? ''),
     invoiceId: String(formData.get('invoiceId') ?? '') || null,
@@ -19,7 +19,7 @@ export async function createAnomalyAction(locale: string, _previous: { ok?: bool
   }
 }
 
-export async function transitionAnomalyAction(locale: string, anomalyId: string, _previous: { ok?: boolean; error?: string }, formData: FormData) {
+export async function transitionAnomalyAction(locale: string, anomalyId: string, formData: FormData) {
   const body = {
     status: String(formData.get('status') ?? ''),
     comment: String(formData.get('comment') ?? '').trim(),
