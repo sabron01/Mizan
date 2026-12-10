@@ -68,7 +68,8 @@
     "tariffs": "Tarifs",
     "trash": "Corbeille",
     "backups": "Sauvegardes",
-    "primary": "Navigation principale"
+    "primary": "Navigation principale",
+    "anomalies": "Anomalies"
   },
   "auth": {
     "title": "Connexion",
@@ -783,5 +784,40 @@
     "errorText": "L'opération n'a pas pu aboutir. Vous pouvez réessayer ou revenir plus tard.",
     "reference": "Référence :",
     "retry": "Réessayer"
+  },
+  "anomalies": {
+    "title": "Suivi des anomalies",
+    "subtitle": "{count} anomalie(s) enregistrée(s).",
+    "search": "Recherche",
+    "searchPlaceholder": "Type, description ou compteur",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "filter": "Filtrer",
+    "createTitle": "Déclarer une anomalie",
+    "meter": "Compteur",
+    "selectMeter": "Sélectionner un compteur",
+    "type": "Type d'anomalie",
+    "typePlaceholder": "Ex. Écart de facturation",
+    "description": "Description",
+    "create": "Créer l'anomalie",
+    "createdAt": "Créée le",
+    "createdBy": "Déclarée par",
+    "history": "Historique des actions",
+    "system": "Système",
+    "actionComment": "Commentaire de traitement",
+    "validationComment": "Commentaire de validation",
+    "rejectionReason": "Motif du rejet",
+    "commentPlaceholder": "Décrire l'action réalisée",
+    "action_in_progress": "Prendre en charge",
+    "action_pending_validation": "Soumettre à validation",
+    "action_closed": "Valider et clôturer",
+    "action_rejected": "Rejeter et renvoyer",
+    "new": "Nouvelle",
+    "inProgress": "En cours",
+    "pendingValidation": "En attente de validation",
+    "closed": "Clôturée",
+    "rejected": "Rejetée",
+    "empty": "Aucune anomalie pour ces critères.",
+    "unavailable": "Impossible de charger les anomalies."
   }
 }
