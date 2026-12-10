@@ -96,6 +96,14 @@ export function SettingsForm({ locale, settings, editable }: Props) {
       </section>
 
       <section className="card p-5">
+        <h3 className="mb-4 text-sm font-semibold text-slate-800">{t('sonedeAlerts')}</h3>
+        <label className="label max-w-sm">
+          {t('billingAlertDelay')}
+          <input name="sonede.billing_alert_delay_days" type="number" min="0" max="365" step="1" defaultValue={value('sonede.billing_alert_delay_days', '30')} disabled={!editable} className="input mt-1" />
+        </label>
+      </section>
+
+      <section className="card p-5">
         <h3 className="mb-4 text-sm font-semibold text-slate-800">{t('security')}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="label">

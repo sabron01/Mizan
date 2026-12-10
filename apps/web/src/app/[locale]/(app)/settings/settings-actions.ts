@@ -21,6 +21,7 @@ export async function updateSettingsAction(
     'document.number_prefix': text('document.number_prefix'),
     'reconciliation.threshold_amount': num('reconciliation.threshold_amount'),
     'reconciliation.default_unit_price': num('reconciliation.default_unit_price'),
+    'sonede.billing_alert_delay_days': num('sonede.billing_alert_delay_days'),
     'security.max_failed_logins': num('security.max_failed_logins'),
     'security.lock_minutes': num('security.lock_minutes'),
   }

@@ -17,6 +17,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module'
 import { ExercisesModule } from './modules/exercises/exercises.module'
 import { InventoryModule } from './modules/inventory/inventory.module'
 import { BillingPeriodsModule } from './modules/billing-periods/billing-periods.module'
+import { MeterBillingSchedulesModule } from './modules/meter-billing-schedules/meter-billing-schedules.module'
 import { ReadingsModule } from './modules/readings/readings.module'
 import { InvoicesModule } from './modules/invoices/invoices.module'
 import { SanitationModule } from './modules/sanitation/sanitation.module'
@@ -49,6 +50,7 @@ import { BackupsModule } from './modules/backups/backups.module'
     ExercisesModule,
     InventoryModule,
     BillingPeriodsModule,
+    MeterBillingSchedulesModule,
     ReadingsModule,
     InvoicesModule,
     SanitationModule,

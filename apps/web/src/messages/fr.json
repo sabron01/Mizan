@@ -61,6 +61,7 @@
     "audit": "Journal d'audit",
     "settings": "Paramètres",
     "periods": "Périodes",
+    "meterSchedules": "Calendriers compteurs",
     "readings": "Relevés",
     "exercises": "Exercices",
     "quality": "Qualité des données",
@@ -302,6 +303,13 @@
   "placeholder": {
     "title": "Module en préparation",
     "description": "Les écrans de ce module sont planifiés dans les prochains sprints."
+  },
+    "meterSchedules": {
+    "title": "Calendriers individuels SONEDE", "subtitle": "Calendrier et historique de facturation propres à chaque compteur.",
+    "meter": "Compteur", "show": "Afficher", "selectedMeter": "Compteur sélectionné", "history": "Historique des calendriers",
+    "startMonth": "Mois de départ", "cycle": "Durée du cycle", "months": "mois", "effectiveFrom": "Début d'effet",
+    "effectiveTo": "Fin d'effet", "current": "En vigueur", "reason": "Motif", "empty": "Aucun calendrier défini pour ce compteur.",
+    "noMeters": "Aucun compteur disponible.", "unavailable": "Les calendriers ne sont pas disponibles.", "alerts": "Alertes de factures manquantes", "noAlerts": "Aucune alerte pour ce compteur.", "periodStart": "Début de période", "periodEnd": "Fin de période (incluse)", "alertDate": "Alerte depuis le", "alertStatus": "État de l’alerte"
   },
   "billing-periods": {
     "title": "Périodes de facturation",
@@ -596,6 +604,8 @@
     "reconciliation": "Rapprochement",
     "thresholdAmount": "Seuil de matérialité (DT)",
     "defaultUnitPrice": "Prix unitaire par défaut (DT/m³)",
+    "sonedeAlerts": "Alertes SONEDE",
+    "billingAlertDelay": "Délai avant alerte de facture manquante (jours)",
     "security": "Sécurité",
     "maxFailedLogins": "Tentatives de connexion maximales",
     "lockMinutes": "Durée de verrouillage (minutes)",
