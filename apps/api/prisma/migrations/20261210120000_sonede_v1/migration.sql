@@ -94,6 +94,7 @@ CREATE TABLE "reconciliation_run_invoices" (
     "id" TEXT NOT NULL,
     "reconciliation_run_id" TEXT NOT NULL,
     "invoice_id" TEXT NOT NULL,
+    "meter_id" TEXT NOT NULL,
     "billed_consumption_m3" DECIMAL(12,3),
     "allocated_actual_consumption_m3" DECIMAL(12,3),
     "billed_water_amount" DECIMAL(12,3) NOT NULL,
@@ -191,6 +192,10 @@ CREATE INDEX "reconciliation_runs_meter_id_created_at_idx" ON "reconciliation_ru
 
 -- CreateIndex
 CREATE UNIQUE INDEX "reconciliation_runs_meter_id_start_reading_id_end_reading_i_key" ON "reconciliation_runs"("meter_id", "start_reading_id", "end_reading_id");
+CREATE UNIQUE INDEX "reconciliation_runs_id_meter_id_key" ON "reconciliation_runs"("id", "meter_id");
+CREATE UNIQUE INDEX "readings_id_meter_id_key" ON "readings"("id", "meter_id");
+CREATE UNIQUE INDEX "invoices_id_meter_id_key" ON "invoices"("id", "meter_id");
+CREATE UNIQUE INDEX "meter_billing_schedules_id_meter_id_key" ON "meter_billing_schedules"("id", "meter_id");
 
 -- CreateIndex
 CREATE INDEX "reconciliation_run_invoices_invoice_id_idx" ON "reconciliation_run_invoices"("invoice_id");
@@ -253,16 +258,16 @@ ALTER TABLE "invoice_tariff_snapshots" ADD CONSTRAINT "invoice_tariff_snapshots_
 ALTER TABLE "reconciliation_runs" ADD CONSTRAINT "reconciliation_runs_meter_id_fkey" FOREIGN KEY ("meter_id") REFERENCES "meters"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "reconciliation_runs" ADD CONSTRAINT "reconciliation_runs_start_reading_id_fkey" FOREIGN KEY ("start_reading_id") REFERENCES "readings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reconciliation_runs" ADD CONSTRAINT "reconciliation_runs_start_reading_meter_fkey" FOREIGN KEY ("start_reading_id", "meter_id") REFERENCES "readings"("id", "meter_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "reconciliation_runs" ADD CONSTRAINT "reconciliation_runs_end_reading_id_fkey" FOREIGN KEY ("end_reading_id") REFERENCES "readings"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reconciliation_runs" ADD CONSTRAINT "reconciliation_runs_end_reading_meter_fkey" FOREIGN KEY ("end_reading_id", "meter_id") REFERENCES "readings"("id", "meter_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "reconciliation_run_invoices" ADD CONSTRAINT "reconciliation_run_invoices_reconciliation_run_id_fkey" FOREIGN KEY ("reconciliation_run_id") REFERENCES "reconciliation_runs"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "reconciliation_run_invoices" ADD CONSTRAINT "reconciliation_run_invoices_run_meter_fkey" FOREIGN KEY ("reconciliation_run_id", "meter_id") REFERENCES "reconciliation_runs"("id", "meter_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "reconciliation_run_invoices" ADD CONSTRAINT "reconciliation_run_invoices_invoice_id_fkey" FOREIGN KEY ("invoice_id") REFERENCES "invoices"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reconciliation_run_invoices" ADD CONSTRAINT "reconciliation_run_invoices_invoice_meter_fkey" FOREIGN KEY ("invoice_id", "meter_id") REFERENCES "invoices"("id", "meter_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "reconciliation_run_invoices" ADD CONSTRAINT "reconciliation_run_invoices_tariff_snapshot_id_fkey" FOREIGN KEY ("tariff_snapshot_id") REFERENCES "invoice_tariff_snapshots"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -298,7 +303,7 @@ ALTER TABLE "anomaly_events" ADD CONSTRAINT "anomaly_events_actor_id_fkey" FOREI
 ALTER TABLE "billing_alerts" ADD CONSTRAINT "billing_alerts_meter_id_fkey" FOREIGN KEY ("meter_id") REFERENCES "meters"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "billing_alerts" ADD CONSTRAINT "billing_alerts_schedule_id_fkey" FOREIGN KEY ("schedule_id") REFERENCES "meter_billing_schedules"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "billing_alerts" ADD CONSTRAINT "billing_alerts_schedule_meter_fkey" FOREIGN KEY ("schedule_id", "meter_id") REFERENCES "meter_billing_schedules"("id", "meter_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- SONEDE v1.0 domain constraints and controlled tariff conversion.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -310,7 +315,7 @@ ALTER TABLE "meter_billing_schedules"
   ADD CONSTRAINT "meter_billing_schedules_no_overlap" EXCLUDE USING GIST ("meter_id" WITH =, tsrange("effective_from", "effective_to", '[)') WITH &&);
 
 ALTER TABLE "invoices"
-  ADD CONSTRAINT "invoices_period_dates_check" CHECK ("period_start" IS NULL OR "period_end" IS NULL OR "period_end" >= "period_start"),
+  ADD CONSTRAINT "invoices_period_dates_check" CHECK ("period_start" IS NULL OR "period_end" IS NULL OR "period_end" > "period_start"),
   ADD CONSTRAINT "invoices_billed_consumption_nonnegative_check" CHECK ("billed_consumption_m3" IS NULL OR "billed_consumption_m3" >= 0),
   ADD CONSTRAINT "invoices_actual_consumption_nonnegative_check" CHECK ("actual_consumption_m3" IS NULL OR "actual_consumption_m3" >= 0);
 
@@ -341,7 +346,80 @@ ALTER TABLE "meter_sanitation_status_history"
   ADD CONSTRAINT "meter_sanitation_status_history_no_overlap" EXCLUDE USING GIST ("meter_id" WITH =, tsrange("effective_from", "effective_to", '[)') WITH &&);
 
 ALTER TABLE "billing_alerts"
-  ADD CONSTRAINT "billing_alerts_period_check" CHECK ("expected_period_end" >= "expected_period_start");
+  ADD CONSTRAINT "billing_alerts_period_check" CHECK ("expected_period_end" > "expected_period_start");
+
+-- A tariff grid must contain ordered, contiguous bands and exactly one final unbounded band.
+CREATE FUNCTION "check_tariff_grid_bands"() RETURNS trigger LANGUAGE plpgsql AS $
+DECLARE
+  grid_id TEXT;
+  band_count INTEGER;
+  unbounded_count INTEGER;
+  min_position INTEGER;
+  max_position INTEGER;
+BEGIN
+  IF TG_TABLE_NAME = 'tariff_grids' THEN
+    grid_id := COALESCE(NEW."id", OLD."id");
+  ELSIF TG_OP = 'DELETE' THEN
+    grid_id := OLD."tariff_grid_id";
+  ELSE
+    grid_id := NEW."tariff_grid_id";
+  END IF;
+  SELECT COUNT(*), COUNT(*) FILTER (WHERE "max_consumption_m3" IS NULL),
+         MIN("position"), MAX("position")
+    INTO band_count, unbounded_count, min_position, max_position
+    FROM "tariff_bands" WHERE "tariff_grid_id" = grid_id;
+  IF band_count = 0 OR unbounded_count <> 1 OR min_position <> 1 OR max_position <> band_count THEN
+    RAISE EXCEPTION 'Tariff grid % must have contiguous positions starting at 1 and exactly one final unbounded band', grid_id;
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM (
+      SELECT "position", "max_consumption_m3",
+             LAG("max_consumption_m3") OVER (ORDER BY "position") AS previous_max
+      FROM "tariff_bands" WHERE "tariff_grid_id" = grid_id
+    ) ordered_bands
+    WHERE "max_consumption_m3" IS NOT NULL
+      AND "previous_max" IS NOT NULL AND "max_consumption_m3" <= "previous_max"
+  ) THEN
+    RAISE EXCEPTION 'Tariff grid % has non-increasing consumption thresholds', grid_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM "tariff_bands" WHERE "tariff_grid_id" = grid_id AND "max_consumption_m3" IS NULL AND "position" <> max_position) THEN
+    RAISE EXCEPTION 'Tariff grid % unbounded band must be last', grid_id;
+  END IF;
+  RETURN NULL;
+END;
+$;
+CREATE CONSTRAINT TRIGGER "tariff_bands_grid_integrity_check"
+  AFTER INSERT OR UPDATE OR DELETE ON "tariff_bands"
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "check_tariff_grid_bands"();
+CREATE CONSTRAINT TRIGGER "tariff_grids_bands_integrity_check"
+  AFTER INSERT ON "tariff_grids"
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "check_tariff_grid_bands"();
+
+-- Every SONEDE tariff snapshot is immutable from insertion onward.
+CREATE FUNCTION "prevent_tariff_snapshot_mutation"() RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  RAISE EXCEPTION 'Invoice tariff snapshots are immutable; create a new version instead';
+END;
+$;
+CREATE TRIGGER "invoice_tariff_snapshots_immutable"
+  BEFORE UPDATE OR DELETE ON "invoice_tariff_snapshots"
+  FOR EACH ROW EXECUTE FUNCTION "prevent_tariff_snapshot_mutation"();
+
+-- Enforce same-meter consistency for anomaly links.
+CREATE FUNCTION "check_anomaly_meter_links"() RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  IF NEW."invoice_id" IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM "invoices" i WHERE i."id" = NEW."invoice_id" AND i."meter_id" = NEW."meter_id"
+  ) THEN RAISE EXCEPTION 'Anomaly invoice must belong to the anomaly meter'; END IF;
+  IF NEW."reconciliation_run_id" IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM "reconciliation_runs" r WHERE r."id" = NEW."reconciliation_run_id" AND r."meter_id" = NEW."meter_id"
+  ) THEN RAISE EXCEPTION 'Anomaly reconciliation run must belong to the anomaly meter'; END IF;
+  RETURN NEW;
+END;
+$;
+CREATE TRIGGER "anomalies_meter_links_check"
+  BEFORE INSERT OR UPDATE OF "meter_id", "invoice_id", "reconciliation_run_id" ON "anomalies"
+  FOR EACH ROW EXECUTE FUNCTION "check_anomaly_meter_links"();
 
 -- Keep a snapshot's selected band attached to the same grid.
 CREATE FUNCTION "check_snapshot_band_grid"() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -356,8 +434,16 @@ CREATE TRIGGER "invoice_tariff_snapshots_band_grid_check"
   BEFORE INSERT OR UPDATE OF "tariff_band_id", "tariff_grid_id" ON "invoice_tariff_snapshots"
   FOR EACH ROW EXECUTE FUNCTION "check_snapshot_band_grid"();
 
+-- Refuse invalid legacy tariff periods before conversion.
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM "tariffs" WHERE "valid_to" IS NOT NULL AND "valid_to" <= "valid_from") THEN
+    RAISE EXCEPTION 'SONEDE v1.0 aborted: legacy tariffs contain empty or reversed validity periods';
+  END IF;
+END $;
+
 -- Refuse ambiguous legacy tariffs before any conversion writes occur.
-DO $$
+DO $
 BEGIN
   IF EXISTS (
     SELECT 1 FROM "tariffs" a JOIN "tariffs" b
