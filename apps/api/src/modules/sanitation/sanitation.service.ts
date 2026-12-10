@@ -299,9 +299,13 @@ export class SanitationService {
       include: { createdBy: { select: { id: true, firstName: true, lastName: true } } },
       orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
     })
+    const now = new Date()
+    const current = history.find((entry) =>
+      entry.effectiveFrom <= now && (entry.effectiveTo === null || entry.effectiveTo > now),
+    )
     return {
       meter,
-      currentStatus: history.find((entry) => entry.effectiveTo === null)?.status ?? 'to_verify',
+      currentStatus: current?.status ?? 'to_verify',
       history,
     }
   }
