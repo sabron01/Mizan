@@ -191,7 +191,7 @@ export class InvoicesService {
           message: 'La facture doit contenir une ligne de consommation d’eau.',
         })
       }
-      const quantity = Number(waterLine.quantity)
+      const quantity = waterLine.quantity == null ? null : Number(waterLine.quantity)
       const waterRate = Number(tariff.pricePerM3)
       const sanitationRate = Number(tariff.sanitationRate)
       const fixedFee = Number(tariff.fixedFee)
@@ -202,6 +202,7 @@ export class InvoicesService {
           labelAr: 'الماء',
           quantity,
           unitPrice: waterRate,
+          ...(quantity === null && waterLine.amount !== undefined ? { amount: waterLine.amount } : {}),
           position: 0,
         },
         ...(sanitationRate > 0
@@ -209,7 +210,7 @@ export class InvoicesService {
               type: 'sanitation' as const,
               labelFr: 'Assainissement',
               labelAr: 'التطهير',
-              quantity,
+              quantity: quantity ?? 0,
               unitPrice: sanitationRate,
               position: 1,
             }]
@@ -238,7 +239,9 @@ export class InvoicesService {
 
     // Compute line amounts and totals
     const linesWithAmount = lines.map((line, idx) => {
-      const amount = Number(line.quantity) * Number(line.unitPrice)
+      const amount = line.amount !== undefined
+        ? Number(line.amount)
+        : (line.quantity == null ? 0 : Number(line.quantity) * Number(line.unitPrice))
       return { ...line, amount, position: line.position ?? idx }
     })
 
@@ -257,7 +260,7 @@ export class InvoicesService {
     const totalAmount = waterAmount + sanitationAmount + fixedFees + otherFees
     const quantityM3 = linesWithAmount
       .filter((l) => l.type === 'water')
-      .reduce((sum, l) => sum + Number(l.quantity), 0)
+      .reduce((sum, l) => sum + (l.quantity == null ? 0 : Number(l.quantity)), 0)
 
     // Generate invoice number
     const year = input.invoiceDate.getFullYear()
@@ -273,10 +276,16 @@ export class InvoicesService {
         periodId: input.periodId ?? null,
         invoiceDate: input.invoiceDate,
         dueDate: input.dueDate ?? null,
-        previousIndex: null,
-        currentIndex: null,
-        quantityM3,
-        waterAmount,
+        previousIndex: input.readingMode === 'actual_index' ? input.previousIndex ?? null : null,
+        currentIndex: input.readingMode === 'actual_index' ? input.currentIndex ?? null : null,
+        quantityM3: input.readingMode === 'no_new_index' ? 0 : (input.billedConsumptionM3 ?? quantityM3),
+        periodStart: input.periodStart ?? null,
+        periodEnd: input.periodEnd ?? null,
+        readingMode: input.readingMode ?? null,
+        billedConsumptionM3: input.readingMode === 'no_new_index' ? null : (input.billedConsumptionM3 ?? quantityM3),
+        actualConsumptionM3: null,
+        isProvisional: input.readingMode ? input.readingMode !== 'actual_index' : null,
+        waterAmount: input.waterAmount ?? waterAmount,
         sanitationAmount,
         fixedFees,
         otherFees,
