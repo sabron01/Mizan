@@ -164,7 +164,7 @@ export class InvoicesService {
       lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: input.billedConsumptionM3 } : line)
     }
     if (input.readingMode === 'actual_index') {
-      if (input.previousIndex == null || input.currentIndex == null || input.currentIndex < input.previousIndex) {
+      if (input.previousIndex == null || input.currentIndex == null || input.previousIndex < 0 || input.currentIndex < 0 || input.currentIndex < input.previousIndex) {
         throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les index réels sont obligatoires et cohérents.' })
       }
       const indexedQuantity = input.currentIndex - input.previousIndex
