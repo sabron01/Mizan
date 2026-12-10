@@ -58,7 +58,7 @@ export const invoiceSchema = z.object({
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['periodEnd'], message: 'INVALID_INVOICE_PERIOD' })
   }
   if (value.readingMode === 'actual_index') {
-    if (value.previousIndex == null || value.currentIndex == null || value.currentIndex < value.previousIndex) {
+    if (value.previousIndex == null || value.currentIndex == null || value.previousIndex < 0 || value.currentIndex < 0 || value.currentIndex < value.previousIndex) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['currentIndex'], message: 'REAL_INDEX_REQUIRED' })
     }
   }
