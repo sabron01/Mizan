@@ -40,6 +40,8 @@ export function InvoiceForm({
   const action = createInvoiceAction.bind(null, locale)
   const [state, formAction, pending] = useActionState(action, {} as { error?: string })
   const [quantity, setQuantity] = useState('')
+  const [readingMode, setReadingMode] = useState('actual_index')
+  const [waterAmountInput, setWaterAmountInput] = useState('')
   const [meterId, setMeterId] = useState('')
   const [periodId, setPeriodId] = useState('')
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10))
@@ -58,10 +60,12 @@ export function InvoiceForm({
   }, [invoiceDate, meterId, meters, periodId, periods, tariffs])
   const sanitationAmount = (Number(quantity) || 0) * Number(tariff?.sanitationRate ?? 0)
   const fixedFee = Number(tariff?.fixedFee ?? 0)
+  const calculatedWaterAmount = readingMode === 'no_new_index'
+    ? Number(waterAmountInput) || 0
+    : (Number(quantity) || 0) * Number(tariff?.pricePerM3 ?? 0)
   const total = useMemo(
-    () =>
-      (Number(quantity) || 0) * Number(tariff?.pricePerM3 ?? 0) + sanitationAmount + fixedFee,
-    [quantity, tariff, sanitationAmount, fixedFee],
+    () => calculatedWaterAmount + sanitationAmount + fixedFee,
+    [calculatedWaterAmount, sanitationAmount, fixedFee],
   )
   const errors: Record<string, string> = {
     PERIOD_CLOSED: 'periodClosed',
@@ -69,6 +73,12 @@ export function InvoiceForm({
     METER_NOT_FOUND: 'meterUnavailable',
     PERIOD_NOT_FOUND: 'periodUnavailable',
     TARIFF_NOT_FOUND: 'noTariff',
+    REAL_INDEX_REQUIRED: 'realIndexRequired',
+    BILLED_QUANTITY_MISMATCH: 'billedQuantityMismatch',
+    ESTIMATED_QUANTITY_REQUIRED: 'estimatedQuantityRequired',
+    WATER_AMOUNT_REQUIRED: 'waterAmountRequired',
+    INVOICE_PERIOD_REQUIRED: 'invoicePeriodRequired',
+    INVALID_INVOICE_PERIOD: 'invalidInvoicePeriod',
   }
 
   return (
@@ -109,21 +119,56 @@ export function InvoiceForm({
         <input name="dueDate" type="date" className="input mt-1" />
       </label>
       <label className="label">
+        {t('readingMode')}
+        <select name="readingMode" value={readingMode} onChange={(event) => setReadingMode(event.target.value)} className="input mt-1">
+          <option value="actual_index">{t('actualIndexMode')}</option>
+          <option value="estimated_index">{t('estimatedIndexMode')}</option>
+          <option value="no_new_index">{t('noNewIndexMode')}</option>
+        </select>
+      </label>
+      <label className="label">
         {t('quantity')}
         <input
-          name="quantity"
+          name="billedConsumptionM3"
           type="number"
           min="0"
           step="0.001"
-          required
-          value={quantity}
+          required={readingMode === 'estimated_index'}
+          disabled={readingMode === 'no_new_index'}
+          value={readingMode === 'no_new_index' ? '' : quantity}
           onChange={(event) => setQuantity(event.target.value)}
           className="input mt-1"
         />
       </label>
+      {readingMode === 'actual_index' && (
+        <>
+          <label className="label">
+            {t('previousRealIndex')}
+            <input name="previousIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+          <label className="label">
+            {t('currentRealIndex')}
+            <input name="currentIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+        </>
+      )}
       <label className="label">
         {t('unitPrice')}
         <input name="unitPrice" type="number" value={tariff?.pricePerM3 ?? ''} readOnly className="input mt-1" />
+      </label>
+      {readingMode === 'no_new_index' && (
+        <label className="label">
+          {t('sonedeWaterAmount')}
+          <input name="waterAmount" type="number" min="0" step="0.001" required value={waterAmountInput} onChange={(event) => setWaterAmountInput(event.target.value)} className="input mt-1" />
+        </label>
+      )}
+      <label className="label">
+        {t('sonedePeriodStart')}
+        <input name="periodStart" type="date" required className="input mt-1" />
+      </label>
+      <label className="label">
+        {t('sonedePeriodEnd')}
+        <input name="periodEnd" type="date" required className="input mt-1" />
       </label>
       <label className="label">
         {t('sanitationAmount')}
@@ -142,12 +187,12 @@ export function InvoiceForm({
         <textarea name="notes" rows={3} maxLength={2000} className="input mt-1" />
       </label>
       <div className="rounded-lg bg-slate-50 p-4 sm:col-span-2">
-        {!tariff && meterId && periodId && <p className="mb-2 text-sm text-rose-700">{t('noTariff')}</p>}
+        {!tariff && readingMode !== 'no_new_index' && meterId && periodId && <p className="mb-2 text-sm text-rose-700">{t('noTariff')}</p>}
         <p className="text-sm text-slate-500">{t('estimatedTotal')}</p>
         <p className="mt-1 text-xl font-semibold text-slate-900">{formatAmount(total, locale as 'fr' | 'ar')}</p>
       </div>
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0 || !tariff} className="btn-primary">
+        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0 || (readingMode !== 'no_new_index' && !tariff)} className="btn-primary">
           {pending ? t('saving') : t('submitForVerification')}
         </button>
         {meters.length === 0 && <p className="mt-2 text-sm text-slate-500">{t('noActiveMeters')}</p>}

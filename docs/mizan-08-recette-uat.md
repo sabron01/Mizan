@@ -114,3 +114,37 @@ Seuils : taux d'erreur < 1 %, p95 < 800 ms, montée de 5 à 20 utilisateurs virt
   logique et de contrôle d'intégrité, pas de mécanisme de restauration complet.
 - Le rendu PDF arabe doit être validé visuellement par un arabophone (UAT-08).
 - Les tests de performance k6 et le scan ZAP restent à lancer sur l'environnement de recette.
+
+---
+
+## 6. Recette fonctionnelle complémentaire — SONEDE v1.0
+
+> Ces scénarios complètent UAT-01 à UAT-18. Ils sont **à exécuter** ; aucun résultat n'est présumé acquis par leur inscription dans le plan de recette. Les exemples de tarifs sont fictifs et servent uniquement à vérifier la formule.
+
+| ID | Scénario | Préconditions et étapes | Résultat attendu | Statut | Observations / preuve |
+|---|---|---|---|---|---|
+| UAT-19 | Calendrier individuel trimestriel | Créer un calendrier compteur : mois de départ janvier, cycle 3 mois ; consulter les périodes attendues. | Jan–Mars, Avr–Juin, Juil–Sept, Oct–Déc. | À faire | |
+| UAT-20 | Cycle traversant deux années | Définir décembre comme mois de départ, cycle 3 mois. | Décembre–Février est généré avec les bonnes années civiles. | À faire | |
+| UAT-21 | Historisation du calendrier | Modifier le mois ou le cycle avec une date d'effet future ; relire les périodes passées et futures. | Historique conservé ; la nouvelle règle ne s'applique qu'à partir de la date d'effet. | À faire | |
+| UAT-22 | Facture manquante | Laisser expirer une période attendue sans facture ; appliquer le délai par défaut de 30 jours. | Alerte à partir du lendemain du délai (J+31 dans l'exemple) ; aucune alerte active dupliquée. | À faire | |
+| UAT-23 | Facture sans nouvel index | Enregistrer une facture avec `readingType=no_new_index`, sans index courant. | Facture provisoire ; index non inventé ; absence d'actualisation signalable. | À faire | |
+| UAT-24 | Facture sans quantité | Enregistrer une facture avec quantité m³ inconnue et montant d'eau renseigné. | Quantité stockée NULL, pas zéro ; montant conservé ; facture provisoire. | À faire | |
+| UAT-25 | Conservation des quantités | Enregistrer une quantité SONEDE, puis calculer la quantité réelle lors d'une lecture ultérieure. | `billedConsumptionM3` reste inchangée ; `actualConsumptionM3` est distincte. | À faire | |
+| UAT-26 | Séquence entre lectures réelles | Enregistrer une lecture réelle de départ, des factures intermédiaires et une facture de clôture avec nouvelle lecture réelle. | Le rapprochement inclut toutes les factures, y compris la facture de clôture ; volume réel = index final − index initial. | À faire | |
+| UAT-27 | Règle hybride, quantités intermédiaires connues | Dans une séquence, saisir les quantités provisoires connues puis une lecture réelle de clôture. | Quantités intermédiaires SONEDE conservées ; solde réel affecté à la facture de clôture. | À faire | |
+| UAT-28 | Règle hybride, quantité inconnue | Inclure une facture intermédiaire sans quantité. | Résultat en vérification manuelle ; aucune répartition automatique de la quantité inconnue. | À faire | |
+| UAT-29 | Changement tarifaire sans index intermédiaire | Faire traverser à la séquence deux périodes de validité tarifaire sans lecture réelle intermédiaire. | Contrôle manuel ; aucune ventilation arbitraire de la consommation entre tarifs. | À faire | |
+| UAT-30 | Tarif par palier non marginal | Configurer seuils 20/40/70 m³ et prix 0,200/0,500/0,800 DT ; calculer une facture de 50 m³. | Palier atteint : 0,800 DT/m³ appliqué aux 50 m³ ; montant = 40,000 DT. | À faire | Valeurs fictives de test. |
+| UAT-31 | Priorité des grilles tarifaires | Affecter une grille au compteur et une autre à sa catégorie ; tester aussi l'absence de grille. | Grille compteur prioritaire ; sinon grille catégorie ; sinon pas de calcul automatique et anomalie. | À faire | |
+| UAT-32 | Statut d'assainissement par compteur | Tester successivement Applicable, Exonéré et À vérifier sur des factures de périodes correspondantes. | Applicable : frais présents ; Exonéré : frais absents ; À vérifier : contrôle manuel. | À faire | |
+| UAT-33 | Changement d'assainissement en cours de période | Changer le statut avec une date d'effet comprise dans la période couverte par une facture. | Anomalie de vérification manuelle ; aucune proratisation automatique. | À faire | |
+| UAT-34 | Workflow de résolution d'anomalie | Agent analyse, commente et soumet ; responsable approuve puis refaire avec rejet. | Approbation : clôture ; rejet : retour à l'agent ; auteur, date et commentaire de chaque étape historisés. | À faire | |
+
+### Contrôles transverses SONEDE
+
+- Le rapprochement financier additionne exclusivement les montants de consommation d'eau ; les lignes assainissement, taxes/redevances, frais fixes et autres prestations sont exclues.
+- Les écarts de montant sont des anomalies à examiner et non des erreurs automatiquement confirmées.
+- Les tarifs sont historisés ; le calcul est indépendant pour chaque facture.
+- Les périodes de consommation peuvent chevaucher deux exercices comptables sans être découpées artificiellement.
+- Les données manquantes restent NULL et entraînent une vérification manuelle lorsque leur absence empêche un calcul fiable.
+

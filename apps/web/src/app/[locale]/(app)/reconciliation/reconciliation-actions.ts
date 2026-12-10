@@ -62,3 +62,25 @@ export async function regularizeFindingAction(
     return { error: error instanceof ApiError ? error.code : 'ERROR' }
   }
 }
+
+export async function createSonedeRunAction(
+  locale: string,
+  _previous: { ok?: boolean; error?: string },
+  formData: FormData,
+) {
+  const body = {
+    meterId: String(formData.get('meterId') ?? ''),
+    startReadingId: String(formData.get('startReadingId') ?? ''),
+    endReadingId: String(formData.get('endReadingId') ?? ''),
+  }
+  try {
+    await apiFetch('/reconciliation/runs', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    revalidatePath(`/${locale}/reconciliation`)
+    return { ok: true as const }
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+}

@@ -13,6 +13,7 @@ import {
   updateSanitationAlertSchema,
   sanitationRuleSchema,
   updateSanitationRuleSchema,
+  meterSanitationStatusSchema,
 } from './sanitation.schemas'
 
 type SanitationAlertInput = z.infer<typeof sanitationAlertSchema>
@@ -282,6 +283,207 @@ export class SanitationService {
         Number(claimed._sum.claimedAmount ?? 0) -
         Number(refunded._sum.refundedAmount ?? 0),
     }
+  }
+
+  // ---------- Meter status history (SONEDE sanitation v1) ----------
+
+  async listMeterStatuses(meterId: string) {
+    const meter = await this.prisma.meter.findUnique({
+      where: { id: meterId, deletedAt: null },
+      select: { id: true, code: true, sonedeNumber: true },
+    })
+    if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
+
+    const history = await this.prisma.meterSanitationStatusHistory.findMany({
+      where: { meterId },
+      include: { createdBy: { select: { id: true, firstName: true, lastName: true } } },
+      orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
+    })
+    const now = new Date()
+    const current = history.find((entry) =>
+      entry.effectiveFrom <= now && (entry.effectiveTo === null || entry.effectiveTo > now),
+    )
+    return {
+      meter,
+      currentStatus: current?.status ?? 'to_verify',
+      history,
+    }
+  }
+
+  async createMeterStatus(meterId: string, input: z.infer<typeof meterSanitationStatusSchema>, actorId: string) {
+    const meter = await this.prisma.meter.findUnique({
+      where: { id: meterId, deletedAt: null },
+      select: { id: true },
+    })
+    if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const latest = await tx.meterSanitationStatusHistory.findFirst({
+        where: { meterId },
+        orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
+      })
+      if (latest && input.effectiveFrom <= latest.effectiveFrom) {
+        throw new ConflictException({
+          code: 'SANITATION_STATUS_DATE_CONFLICT',
+          message: "La date d'effet doit être postérieure à la dernière date d'effet enregistrée.",
+        })
+      }
+      if (latest?.effectiveTo && input.effectiveFrom < latest.effectiveTo) {
+        throw new ConflictException({
+          code: 'SANITATION_STATUS_OVERLAP',
+          message: "La nouvelle période chevauche une période d'assainissement déjà enregistrée.",
+        })
+      }
+
+      if (latest?.effectiveTo === null) {
+        await tx.meterSanitationStatusHistory.update({
+          where: { id: latest.id },
+          data: { effectiveTo: input.effectiveFrom },
+        })
+      }
+
+      return tx.meterSanitationStatusHistory.create({
+        data: {
+          meterId,
+          status: input.status,
+          effectiveFrom: input.effectiveFrom,
+          effectiveTo: null,
+          reason: input.reason ?? null,
+          createdById: actorId,
+        },
+        include: { createdBy: { select: { id: true, firstName: true, lastName: true } } },
+      })
+    })
+
+    await this.audit.log({
+      actorId,
+      action: 'sanitation_meter_status.created',
+      entityType: 'meter_sanitation_status',
+      entityId: created.id,
+      after: {
+        meterId,
+        status: created.status,
+        effectiveFrom: created.effectiveFrom.toISOString(),
+        reason: created.reason,
+      },
+    })
+    return created
+  }
+
+  // Returns invoice controls only; it does not recalculate or alter billed amounts.
+  async listInvoiceChecks(params: {
+    meterId?: string
+    from?: Date
+    to?: Date
+    page?: number
+    pageSize?: number
+  }) {
+    const page = params.page ?? 1
+    const pageSize = params.pageSize ?? 20
+    const where: Prisma.InvoiceWhereInput = {
+      deletedAt: null,
+      ...(params.meterId ? { meterId: params.meterId } : {}),
+      ...(params.from || params.to
+        ? {
+            periodEnd: {
+              ...(params.from ? { gte: params.from } : {}),
+              ...(params.to ? { lte: params.to } : {}),
+            },
+          }
+        : {}),
+      periodStart: { not: null },
+      periodEnd: { not: null },
+    }
+
+    const [invoices, total] = await this.prisma.$transaction([
+      this.prisma.invoice.findMany({
+        where,
+        include: {
+          meter: {
+            select: {
+              id: true,
+              code: true,
+              sonedeNumber: true,
+              sanitationStatusHistory: {
+                orderBy: { effectiveFrom: 'asc' },
+              },
+            },
+          },
+          lines: { where: { type: 'sanitation' }, select: { amount: true } },
+        },
+        orderBy: [{ periodEnd: 'desc' }, { invoiceDate: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.invoice.count({ where }),
+    ])
+
+    const data = invoices.map((invoice) => {
+      const start = invoice.periodStart
+      const end = invoice.periodEnd
+      const sanitationLineAmount = invoice.lines.reduce(
+        (sum, line) => sum + Number(line.amount),
+        0,
+      )
+      const chargedAmount = Math.max(Number(invoice.sanitationAmount), sanitationLineAmount)
+      const hasSanitationCharge = chargedAmount > 0
+      const overlapping = start && end
+        ? invoice.meter.sanitationStatusHistory.filter((entry) =>
+            entry.effectiveFrom < end && (entry.effectiveTo === null || entry.effectiveTo > start),
+          )
+        : []
+      const stableEntry = overlapping.length === 1 &&
+        overlapping[0].effectiveFrom <= start! &&
+        (overlapping[0].effectiveTo === null || overlapping[0].effectiveTo >= end!)
+          ? overlapping[0]
+          : null
+
+      let controlStatus: 'compliant' | 'missing_charge' | 'unjustified_charge' | 'manual_review'
+      let expectedStatus: string
+      let reason: string
+
+      if (!start || !end || !stableEntry) {
+        expectedStatus = overlapping.length === 0 ? 'to_verify' : 'status_change_during_period'
+        controlStatus = 'manual_review'
+        reason = overlapping.length === 0
+          ? "Aucun statut d'assainissement qualifié ne couvre toute la période."
+          : "Le statut d'assainissement change pendant la période facturée."
+      } else {
+        expectedStatus = stableEntry.status
+        if (stableEntry.status === 'to_verify') {
+          controlStatus = 'manual_review'
+          reason = "Le statut d'assainissement est à vérifier."
+        } else if (stableEntry.status === 'applicable' && !hasSanitationCharge) {
+          controlStatus = 'missing_charge'
+          reason = "Compteur assujetti : frais d'assainissement absents."
+        } else if (stableEntry.status === 'exempt' && hasSanitationCharge) {
+          controlStatus = 'unjustified_charge'
+          reason = "Compteur exempté : frais d'assainissement présents."
+        } else {
+          controlStatus = 'compliant'
+          reason = "Présence des frais conforme au statut du compteur."
+        }
+      }
+
+      return {
+        invoice: {
+          id: invoice.id,
+          number: invoice.number,
+          invoiceDate: invoice.invoiceDate,
+          periodStart: start,
+          periodEnd: end,
+          sanitationAmount: invoice.sanitationAmount,
+        },
+        meter: invoice.meter,
+        expectedStatus,
+        hasSanitationCharge,
+        chargedAmount,
+        controlStatus,
+        reason,
+      }
+    })
+
+    return { data, total, page, pageSize }
   }
 
   private ruleSnapshot(rule: {

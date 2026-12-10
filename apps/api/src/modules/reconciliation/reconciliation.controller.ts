@@ -15,6 +15,7 @@ import { RequirePermissions } from '../../common/decorators/permissions.decorato
 import { ZodPipe } from '../../common/pipes/zod.pipe'
 import type { RequestUser } from '../../common/request-user'
 import { ReconciliationService } from './reconciliation.service'
+import { SonedeReconciliationService } from './sonede-reconciliation.service'
 import {
   reconciliationFindingSchema,
   updateReconciliationFindingSchema,
@@ -22,13 +23,47 @@ import {
   reconciliationThresholdSchema,
   regularizeFindingSchema,
   claimFindingSchema,
+  createSonedeReconciliationRunSchema,
 } from './reconciliation.schemas'
 
 @ApiTags('Rapprochement')
 @ApiBearerAuth()
 @Controller('reconciliation')
 export class ReconciliationController {
-  constructor(private readonly reconciliation: ReconciliationService) {}
+  constructor(
+    private readonly reconciliation: ReconciliationService,
+    private readonly sonedeReconciliation: SonedeReconciliationService,
+  ) {}
+
+
+  // ---------- SONEDE reconciliation runs ----------
+
+  @Get('runs')
+  @RequirePermissions('reconciliation.read')
+  listAllSonedeRuns() {
+    return this.sonedeReconciliation.listAllRuns()
+  }
+
+  @Post('runs')
+  @RequirePermissions('reconciliation.update')
+  createSonedeRun(
+    @Body(new ZodPipe(createSonedeReconciliationRunSchema)) body: z.infer<typeof createSonedeReconciliationRunSchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return this.sonedeReconciliation.createRun(body, actor.id)
+  }
+
+  @Get('meters/:meterId/runs')
+  @RequirePermissions('reconciliation.read')
+  listSonedeRuns(@Param('meterId') meterId: string) {
+    return this.sonedeReconciliation.listRuns(meterId)
+  }
+
+  @Get('runs/:id')
+  @RequirePermissions('reconciliation.read')
+  getSonedeRun(@Param('id') id: string) {
+    return this.sonedeReconciliation.getRun(id)
+  }
 
   // ---------- Findings ----------
 

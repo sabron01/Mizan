@@ -757,3 +757,73 @@ Le seed crée :
 | Corbeille | 90 jours | Purge automatique. |
 | Sessions/refresh tokens | 7 jours | Révocation à la déconnexion. |
 | Fichiers temporaires | 7 jours | Nettoyage automatique. |
+
+---
+
+## 4. Extension du modèle — SONEDE v1.0 (cible approuvée)
+
+> Cette section décrit le modèle logique cible. Elle ne prétend pas refléter le schéma Prisma ou les migrations actuellement déployés. Avant toute migration, auditer les usages de `BillingPeriod`, `Invoice.periodId`, `Reading.periodId`, les services, filtres, rapports, seeds et tests. Ne pas supprimer les exercices comptables.
+
+### 4.1 Calendriers individuels
+
+| Table cible | Champs clés | Règles |
+|---|---|---|
+| `meter_billing_schedules` | `id`, `meter_id`, `start_month`, `cycle_months`, `effective_from`, `effective_to`, `created_by`, `created_at` | Historique des calendriers par compteur ; un seul calendrier actif pour une date donnée. `cycle_months` vaut 3 par défaut. |
+
+Le mois de départ et la durée du cycle permettent de générer les périodes attendues. Le délai d'alerte après échéance est configurable dans les paramètres de l'application (30 jours par défaut).
+
+### 4.2 Factures et lectures
+
+Compléter logiquement `invoices` avec :
+
+| Champ cible | Type logique | Règle |
+|---|---|---|
+| `period_start_date`, `period_end_date` | date | Période réellement couverte, stockée sur la facture. |
+| `reading_type` | enum | `real`, `estimated`, `no_new_index`. |
+| `billed_consumption_m3` | decimal nullable | Quantité annoncée par la SONEDE ; NULL si absente. |
+| `actual_consumption_m3` | decimal nullable | Quantité réelle calculée ultérieurement ; ne remplace jamais la quantité SONEDE. |
+| `is_provisional` | boolean | Signale une facture provisoire/incomplète. |
+
+Conserver les index présents sur les factures et le registre `readings`. La quantité inconnue doit rester NULL : ne pas convertir automatiquement les anciennes valeurs zéro en NULL sans analyse des données et règle de migration. La période portée par la facture ne dépend pas de l'exercice comptable. Le lien actuel `Invoice.periodId` ne doit être retiré qu'après audit des dépendances ; `BillingPeriod` peut être conservé pour compatibilité historique ou fonctions comptables tant que nécessaire.
+
+### 4.3 Grilles tarifaires et paliers
+
+| Table cible | Champs clés | Règles |
+|---|---|---|
+| `tariff_grids` | `id`, `name`, `meter_category_id` nullable, `meter_id` nullable, `valid_from`, `valid_to`, `created_at` | Une grille de catégorie ou une grille individuelle ; une grille individuelle prévaut. |
+| `tariff_bands` | `id`, `tariff_grid_id`, `max_consumption_m3` nullable, `price_per_m3`, `position` | Paliers ordonnés ; dernier seuil éventuellement sans maximum. |
+
+Contraintes à prévoir : une seule portée (catégorie ou compteur) par grille ; pas de chevauchement de validité pour une même portée ; seuils croissants et uniques dans une grille ; prix non négatif. La formule est non marginale : sélectionner le palier correspondant à la consommation de la facture, puis multiplier **toute** la quantité par le prix de ce palier. Le calcul est par facture.
+
+### 4.4 Statut d'assainissement
+
+| Table cible | Champs clés | Règles |
+|---|---|---|
+| `meter_sanitation_status_history` | `id`, `meter_id`, `status` (`applicable`/`exempt`/`to_verify`), `effective_from`, `effective_to`, `reason`, `changed_by`, `created_at` | Historique daté ; statut applicable évalué sur la période de facture. |
+
+Un changement de statut à l'intérieur d'une période de facture produit une anomalie de contrôle manuel, sans proratisation.
+
+### 4.5 Rapprochements et anomalies
+
+| Table cible | Champs clés | Règles |
+|---|---|---|
+| `reconciliation_runs` | `id`, `meter_id`, `previous_real_reading_id`, `closing_real_reading_id`, `actual_consumption_m3`, `billed_water_amount`, `theoretical_water_amount`, `amount_gap`, `status`, `created_at` | Une séquence entre deux lectures réelles ; factures intermédiaires et facture de clôture incluses. |
+| `reconciliation_run_invoices` | `run_id`, `invoice_id`, `billed_consumption_m3`, `allocated_actual_consumption_m3`, `water_amount` | Détail des factures et de la règle d'affectation hybride. |
+| `anomalies` | `id`, `code`, `meter_id`, `invoice_id` nullable, `reconciliation_run_id` nullable, `severity`, `status`, `description`, `assigned_to`, `created_at`, `updated_at` | Dossier d'anomalie métier, sans présumer que l'écart est une erreur confirmée. |
+| `anomaly_events` | `id`, `anomaly_id`, `event_type`, `from_status`, `to_status`, `comment`, `actor_id`, `created_at` | Historique immuable des actions et décisions. |
+
+Le rapprochement compare exclusivement les montants d'eau ; assainissement, taxes/redevances, frais fixes et autres prestations sont exclus.
+
+### 4.6 Index et contraintes recommandés
+
+- Index calendrier : `(meter_id, effective_from, effective_to)`.
+- Index factures : `(meter_id, period_start_date, period_end_date)` et `(reading_type, is_provisional)`.
+- Index tarifs : portée + dates de validité ; index des paliers par `(tariff_grid_id, position)`.
+- Index anomalies : `(status, created_at)`, `(meter_id, created_at)`.
+- Contrôler l'absence de chevauchement des périodes de calendrier et de validité tarifaire par portée.
+- Les montants et quantités utilisent des décimaux exacts ; aucun calcul financier en flottants binaires.
+
+### 4.7 Migration et compatibilité
+
+La présente cible n'autorise pas une suppression immédiate de `billing_periods` ou de `invoices.period_id`. Étapes obligatoires avant implémentation : cartographier les références dans le code, identifier les rapports et API consommateurs, définir le mapping des données historiques, prévoir une migration réversible et tester les totaux avant/après. Les exercices restent indépendants des périodes de consommation.
+

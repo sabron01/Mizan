@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Record<string, unknown> = {
   'document.number_prefix': 'DOC',
   'reconciliation.threshold_amount': 0.5,
   'reconciliation.default_unit_price': 1.5,
+  'sonede.billing_alert_delay_days': 30,
   'security.max_failed_logins': 5,
   'security.lock_minutes': 15,
 }

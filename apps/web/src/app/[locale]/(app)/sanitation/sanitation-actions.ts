@@ -49,3 +49,28 @@ export async function updateSanitationAlertAction(
     return { error: error instanceof ApiError ? error.code : 'ERROR' }
   }
 }
+
+
+export async function createSanitationMeterStatusAction(
+  locale: string,
+  meterId: string,
+  _previous: { ok?: boolean; error?: string },
+  formData: FormData,
+) {
+  const body = {
+    status: String(formData.get('status') ?? 'to_verify'),
+    effectiveFrom: String(formData.get('effectiveFrom') ?? ''),
+    reason: String(formData.get('reason') ?? '').trim() || null,
+  }
+  try {
+    await apiFetch(`/sanitation/meters/${meterId}/status-history`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
+    revalidatePath(`/${locale}/sanitation/meters/${meterId}`)
+    revalidatePath(`/${locale}/sanitation`)
+    return { ok: true as const }
+  } catch (error) {
+    return { error: error instanceof ApiError ? error.code : 'ERROR' }
+  }
+}

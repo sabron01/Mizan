@@ -152,12 +152,64 @@ export class InvoicesService {
             category: { select: { sanitationExempt: true, labelFr: true, labelAr: true } },
           },
         },
+        sanitationStatusHistory: {
+          orderBy: { effectiveFrom: 'asc' },
+        },
       },
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
-    let lines = input.lines
-    if (input.periodId) {
+    let lines: Array<InvoiceLineInput & { quantity: number | null }> = input.lines.map((line) => ({
+      ...line,
+      quantity: line.quantity ?? null,
+    }))
+    let sanitationNeedsManualReview = false
+    let sanitationStatusForInvoice: 'applicable' | 'exempt' | 'to_verify' = 'to_verify'
+    if (input.periodStart && input.periodEnd) {
+      const overlappingStatuses = meter.sanitationStatusHistory.filter((entry) =>
+        entry.effectiveFrom < input.periodEnd! &&
+        (entry.effectiveTo === null || entry.effectiveTo > input.periodStart!),
+      )
+      const stableStatus = overlappingStatuses.length === 1 &&
+        overlappingStatuses[0].effectiveFrom <= input.periodStart &&
+        (overlappingStatuses[0].effectiveTo === null || overlappingStatuses[0].effectiveTo >= input.periodEnd)
+          ? overlappingStatuses[0]
+          : null
+      if (stableStatus) sanitationStatusForInvoice = stableStatus.status
+      sanitationNeedsManualReview = !stableStatus || stableStatus.status === 'to_verify'
+    } else {
+      sanitationNeedsManualReview = true
+    }
+    // A no-new-index invoice has no known quantity to calculate a per-m³ sanitation charge.
+    if (input.readingMode === 'no_new_index') sanitationNeedsManualReview = true
+
+    if (input.readingMode === 'estimated_index') {
+      if (input.billedConsumptionM3 == null) {
+        throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
+      }
+      lines = lines.map((line) => line.type === 'water' ? { ...line, quantity: input.billedConsumptionM3 ?? null } : line)
+    }
+    if (input.readingMode === 'actual_index') {
+      if (input.previousIndex == null || input.currentIndex == null || input.previousIndex < 0 || input.currentIndex < 0 || input.currentIndex < input.previousIndex) {
+        throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les index réels sont obligatoires et cohérents.' })
+      }
+      const indexedQuantity = input.currentIndex - input.previousIndex
+      if (input.billedConsumptionM3 != null && Math.abs(input.billedConsumptionM3 - indexedQuantity) > 0.001) {
+        throw new BadRequestException({ code: 'BILLED_QUANTITY_MISMATCH', message: 'La quantité facturée doit correspondre à la différence entre les index réels.' })
+      }
+      lines = lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
+    }
+    if (input.periodId && input.readingMode === 'no_new_index') {
+      const period = await this.prisma.billingPeriod.findUnique({
+        where: { id: input.periodId },
+        include: { exercise: { select: { status: true } } },
+      })
+      if (!period) throw new NotFoundException({ code: 'PERIOD_NOT_FOUND', message: 'Période introuvable.' })
+      if (period.status !== 'open' || period.exercise.status !== 'open') {
+        throw new ConflictException({ code: 'PERIOD_CLOSED', message: 'Une facture ne peut être créée que dans une période et un exercice ouverts.' })
+      }
+    }
+    if (input.periodId && input.readingMode !== 'no_new_index') {
       const period = await this.prisma.billingPeriod.findUnique({
         where: { id: input.periodId },
         include: { exercise: { select: { status: true } } },
@@ -184,17 +236,31 @@ export class InvoicesService {
           message: 'Aucun tarif valide ne correspond à la catégorie et à la date de facture.',
         })
       }
-      const waterLine = input.lines.find((line) => line.type === 'water')
+      const waterLine = lines.find((line) => line.type === 'water')
       if (!waterLine) {
         throw new BadRequestException({
           code: 'WATER_LINE_REQUIRED',
           message: 'La facture doit contenir une ligne de consommation d’eau.',
         })
       }
-      const quantity = Number(waterLine.quantity)
+      const quantity = waterLine.quantity == null ? null : Number(waterLine.quantity)
       const waterRate = Number(tariff.pricePerM3)
       const sanitationRate = Number(tariff.sanitationRate)
       const fixedFee = Number(tariff.fixedFee)
+      const manualSanitationLine = lines.find((line) => line.type === 'sanitation')
+      const sanitationLines =
+        sanitationStatusForInvoice === 'applicable' && sanitationRate > 0
+          ? [{
+              type: 'sanitation' as const,
+              labelFr: 'Assainissement',
+              labelAr: 'التطهير',
+              quantity: quantity ?? 0,
+              unitPrice: sanitationRate,
+              position: 1,
+            }]
+          : sanitationNeedsManualReview && manualSanitationLine
+            ? [{ ...manualSanitationLine, position: 1 }]
+            : []
       lines = [
         {
           type: 'water',
@@ -202,18 +268,10 @@ export class InvoicesService {
           labelAr: 'الماء',
           quantity,
           unitPrice: waterRate,
+          ...(quantity === null && waterLine.amount !== undefined ? { amount: waterLine.amount } : {}),
           position: 0,
         },
-        ...(sanitationRate > 0
-          ? [{
-              type: 'sanitation' as const,
-              labelFr: 'Assainissement',
-              labelAr: 'التطهير',
-              quantity,
-              unitPrice: sanitationRate,
-              position: 1,
-            }]
-          : []),
+        ...sanitationLines,
         ...(fixedFee > 0
           ? [{
               type: 'fixed' as const,
@@ -238,7 +296,9 @@ export class InvoicesService {
 
     // Compute line amounts and totals
     const linesWithAmount = lines.map((line, idx) => {
-      const amount = Number(line.quantity) * Number(line.unitPrice)
+      const amount = line.amount !== undefined
+        ? Number(line.amount)
+        : (line.quantity == null ? 0 : Number(line.quantity) * Number(line.unitPrice))
       return { ...line, amount, position: line.position ?? idx }
     })
 
@@ -257,7 +317,7 @@ export class InvoicesService {
     const totalAmount = waterAmount + sanitationAmount + fixedFees + otherFees
     const quantityM3 = linesWithAmount
       .filter((l) => l.type === 'water')
-      .reduce((sum, l) => sum + Number(l.quantity), 0)
+      .reduce((sum, l) => sum + (l.quantity == null ? 0 : Number(l.quantity)), 0)
 
     // Generate invoice number
     const year = input.invoiceDate.getFullYear()
@@ -273,10 +333,16 @@ export class InvoicesService {
         periodId: input.periodId ?? null,
         invoiceDate: input.invoiceDate,
         dueDate: input.dueDate ?? null,
-        previousIndex: null,
-        currentIndex: null,
-        quantityM3,
-        waterAmount,
+        previousIndex: input.readingMode === 'actual_index' ? input.previousIndex ?? null : null,
+        currentIndex: input.readingMode === 'actual_index' ? input.currentIndex ?? null : null,
+        quantityM3: input.readingMode === 'no_new_index' ? 0 : (input.billedConsumptionM3 ?? quantityM3),
+        periodStart: input.periodStart ?? null,
+        periodEnd: input.periodEnd ?? null,
+        readingMode: input.readingMode ?? null,
+        billedConsumptionM3: input.readingMode === 'no_new_index' ? null : (input.billedConsumptionM3 ?? quantityM3),
+        actualConsumptionM3: null,
+        isProvisional: input.readingMode ? input.readingMode !== 'actual_index' : null,
+        waterAmount: input.waterAmount ?? waterAmount,
         sanitationAmount,
         fixedFees,
         otherFees,
@@ -284,7 +350,7 @@ export class InvoicesService {
         paidAmount: input.paidAmount ?? 0,
         sonedeInvoiceNumber: input.sonedeInvoiceNumber ?? null,
         notes: input.notes ?? null,
-        status: 'draft',
+        status: sanitationNeedsManualReview ? 'to_verify' : 'draft',
         createdById: actorId,
         lines: {
           create: linesWithAmount.map((l) => ({
@@ -313,32 +379,8 @@ export class InvoicesService {
       after: { ...input, number, quantityM3, waterAmount, sanitationAmount, fixedFees, otherFees, totalAmount },
     })
 
-    // Alerte assainissement automatique (E7.2) si la catégorie est exonérée mais facturée en assainissement.
-    if (
-      sanitationAmount > 0 &&
-      meter.place?.category?.sanitationExempt &&
-      this.prisma.sanitationAlert?.create
-    ) {
-      const catFr = meter.place.category.labelFr
-      const catAr = meter.place.category.labelAr
-      const alert = await this.prisma.sanitationAlert.create({
-        data: {
-          invoiceId: invoice.id,
-          meterId: input.meterId,
-          reasonFr: `Assainissement facturé sur une catégorie exonérée (${catFr}).`,
-          reasonAr: `تمت فوترة التطهير على صنف معفى (${catAr}).`,
-          amount: sanitationAmount,
-          status: 'to_review',
-        },
-      })
-      await this.audit.log({
-        actorId,
-        action: 'sanitation_alert.auto_created',
-        entityType: 'sanitation_alert',
-        entityId: alert.id,
-        after: { invoiceId: invoice.id, meterId: input.meterId, amount: sanitationAmount },
-      })
-    }
+    // SONEDE v1: sanitation controls are based on the meter's effective status,
+    // never inferred from its category. Manual cases remain in to_verify.
 
     return invoice
   }
@@ -733,7 +775,9 @@ export class InvoicesService {
         : (inv.period?.labelFr ?? inv.period?.labelAr ?? ''),
       inv.invoiceDate.toISOString().slice(0, 10),
       inv.dueDate?.toISOString().slice(0, 10) ?? '',
-      Number(inv.quantityM3).toFixed(3),
+      inv.readingMode
+        ? (inv.billedConsumptionM3 == null ? '' : Number(inv.billedConsumptionM3).toFixed(3))
+        : Number(inv.quantityM3).toFixed(3),
       Number(inv.totalAmount).toFixed(3),
       Number(inv.paidAmount).toFixed(3),
       (Number(inv.totalAmount) - Number(inv.paidAmount)).toFixed(3),

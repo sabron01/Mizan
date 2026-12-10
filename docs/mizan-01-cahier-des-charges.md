@@ -327,3 +327,92 @@ La suppression est réservée à l'administrateur ou au responsable. La matrice 
 - Désignation des validateurs (au moins deux personnes habilitées).
 - Hébergement et politique de sauvegarde à valider.
 - Reprise des données du MVP après nettoyage et mapping.
+
+---
+
+## 10. Avenant fonctionnel — suivi et audit des factures SONEDE v1.0
+
+> **Portée normative :** cet avenant, approuvé par le Product Owner, précise et remplace les règles antérieures contradictoires des sections 5.4 à 5.7 pour le périmètre SONEDE. Il décrit la cible fonctionnelle documentaire ; il ne signifie pas que le code ou les migrations sont déjà réalisés.
+
+### 10.1 Calendrier individuel de facturation
+
+- La périodicité est définie **par compteur** (`per_meter`), indépendamment des exercices comptables.
+- Chaque calendrier comporte un mois de départ et une durée de cycle en mois (3 mois par défaut). Les cycles peuvent traverser le 31 décembre (ex. décembre–février).
+- La période réellement couverte est enregistrée directement sur la facture avec une date de début et une date de fin. Elle n'est pas une entité métier obligatoire de période de facturation.
+- Une modification du calendrier est historisée et prend effet à une date déterminée. Elle ne modifie jamais les périodes historiques.
+- Les exercices comptables restent distincts et peuvent continuer à servir aux clôtures et aux rapports financiers.
+
+Références : SONEDE-PER-01 à SONEDE-PER-04.
+
+### 10.2 Détection des factures manquantes
+
+Le système calcule les périodes attendues à partir du calendrier actif du compteur. Si aucune facture couvrant la période attendue n'est enregistrée, il crée une alerte après le délai de grâce configurable, fixé à **30 jours par défaut** après la fin de période. Exemple : période terminant le 31 mars, alerte à partir du 1er mai.
+
+Référence : SONEDE-ALERT-01.
+
+### 10.3 Types de lecture et quantités
+
+Chaque facture indique l'un des types suivants :
+
+1. **Lecture réelle** : index précédent et nouvel index réels.
+2. **Index estimé** : quantité estimée déclarée par la SONEDE, sans lecture réelle.
+3. **Sans nouvel index** : facture provisoire ne comportant pas de nouvel index.
+
+La quantité déclarée par la SONEDE (`billed_consumption_m3`) est conservée séparément de la consommation réelle ultérieure (`actual_consumption_m3`). La valeur déclarée n'est jamais écrasée. Une quantité absente est enregistrée à `NULL` (inconnue), jamais à zéro par défaut ; la facture peut être saisie avec son montant d'eau et reste provisoire tant que la donnée nécessaire au rapprochement manque.
+
+Références : SONEDE-INDEX-01 à SONEDE-INDEX-04.
+
+### 10.4 Rapprochement financier de la consommation d'eau
+
+À chaque nouvelle lecture réelle, le système rapproche la séquence de factures depuis la dernière lecture réelle connue jusqu'à la facture portant la nouvelle lecture réelle, **facture de clôture incluse**.
+
+- Consommation réelle cumulée = nouvel index réel − ancien index réel.
+- Montant facturé = somme des seuls montants de consommation d'eau de toutes les factures de la séquence.
+- Le calcul théorique est effectué selon les tarifs applicables à chaque facture.
+- L'assainissement, les taxes/redevances, les frais fixes et les autres prestations sont exclus de ce rapprochement.
+- Un écart positif ou négatif est une anomalie à examiner (surfacturation ou sous-facturation potentielle), pas une erreur définitivement établie.
+
+Références : SONEDE-AUDIT-01 à SONEDE-AUDIT-03.
+
+### 10.5 Factures provisoires : règle hybride
+
+- Si une facture intermédiaire comporte une quantité provisoire connue, cette quantité SONEDE est conservée et utilisée dans la séquence ; le solde de la consommation réelle cumulée est affecté à la facture de clôture.
+- Si une quantité intermédiaire est inconnue, aucune répartition automatique n'est inventée : le rapprochement passe en vérification manuelle.
+- Si un changement tarifaire intervient entre deux lectures réelles sans index intermédiaire permettant de répartir la consommation, le système exige également une vérification manuelle.
+
+Référence : SONEDE-AUDIT-04.
+
+### 10.6 Tarification par échelons
+
+- Les grilles sont configurables par catégorie de compteur et peuvent être remplacées par une grille spécifique affectée à un compteur.
+- Priorité de sélection : grille individuelle du compteur, sinon grille de sa catégorie, sinon absence de calcul automatique et anomalie à examiner.
+- Une grille contient des paliers définis par un seuil maximal de consommation et un prix unitaire du m³ ; le dernier palier peut couvrir les consommations supérieures à son seuil.
+- **Règle non marginale validée :** le prix du palier atteint s'applique à la totalité des m³ de la facture. Exemple : pour 50 m³ et un prix de 0,800 DT/m³ au palier atteint, le montant théorique d'eau est 50 × 0,800 = 40,000 DT.
+- Le calcul tarifaire est effectué indépendamment pour chaque facture, jamais sur le cumul de plusieurs factures.
+- Les grilles et leurs paliers sont historisés par dates de validité.
+- Si une période de rapprochement traverse un changement de tarif sans index intermédiaire, aucune répartition automatique n'est réalisée.
+
+Références : SONEDE-TARIF-01 à SONEDE-TARIF-06.
+
+### 10.7 Statut d'assainissement individuel
+
+Chaque compteur possède un statut indépendant de sa catégorie : **Applicable**, **Exonéré** ou **À vérifier**.
+
+- Applicable : contrôler la présence des frais d'assainissement.
+- Exonéré : contrôler leur absence.
+- À vérifier : produire un contrôle manuel.
+- Les changements de statut sont historisés avec date d'effet ; chaque facture est contrôlée selon le statut valable pendant sa période.
+- Si le statut change au cours d'une période de facture, le système signale une vérification manuelle et ne proratifie pas automatiquement.
+
+Références : SONEDE-ASS-01 à SONEDE-ASS-03.
+
+### 10.8 Traitement et validation des anomalies
+
+Une anomalie suit le workflow : **Nouvelle → En cours de traitement → En attente de validation → Clôturée** ou **Rejetée**. L'agent de facturation peut analyser, commenter, justifier et soumettre une résolution. Seul un responsable habilité clôture l'anomalie ; un rejet la renvoie à l'agent avec un commentaire. Chaque transition, commentaire, auteur et date est historisé.
+
+Référence : SONEDE-ANOMALY-01.
+
+### 10.9 Référentiel des règles métier
+
+Les identifiants SONEDE-PER-01 à SONEDE-PER-04, SONEDE-ALERT-01, SONEDE-INDEX-01 à SONEDE-INDEX-04, SONEDE-AUDIT-01 à SONEDE-AUDIT-04, SONEDE-TARIF-01 à SONEDE-TARIF-06, SONEDE-ASS-01 à SONEDE-ASS-03 et SONEDE-ANOMALY-01 constituent les références de recette et de traçabilité des décisions approuvées.
+
