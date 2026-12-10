@@ -540,7 +540,21 @@
     "claimedTotal": "المجموع المطالب به",
     "obtainedTotal": "المجموع المحصل عليه",
     "refundedTotal": "المجموع المسترد",
-    "pendingTotal": "باقي المعالجة"
+    "pendingTotal": "باقي المعالجة",
+    "controlTitle": "مراقبة معاليم التطهير حسب الفاتورة",
+    "controlSubtitle": "التحقق من وجود المعاليم وفق الحالة التاريخية للعداد، دون إعادة احتساب مبلغ نظري.",
+    "controlEmpty": "لا توجد فواتير للمراقبة.",
+    "period": "الفترة المفوترة",
+    "expectedStatus": "الحالة المطلوبة",
+    "controlStatus": "نتيجة المراقبة",
+    "meterStatus_applicable": "خاضع",
+    "meterStatus_exempt": "معفى",
+    "meterStatus_to_verify": "للتثبت",
+    "meterStatus_status_change_during_period": "تغيير خلال الفترة",
+    "control_compliant": "مطابق",
+    "control_missing_charge": "المعاليم غير موجودة",
+    "control_unjustified_charge": "معاليم غير مستحقة",
+    "control_manual_review": "مراقبة يدوية"
   },
   "reconciliation": {
     "title": "المطابقة",
