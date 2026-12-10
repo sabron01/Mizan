@@ -157,6 +157,12 @@ export class InvoicesService {
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
     let lines = input.lines
+    if (input.readingMode === 'estimated_index') {
+      if (input.billedConsumptionM3 == null) {
+        throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
+      }
+      lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: input.billedConsumptionM3 } : line)
+    }
     if (input.readingMode === 'actual_index') {
       if (input.previousIndex == null || input.currentIndex == null || input.currentIndex < input.previousIndex) {
         throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les index réels sont obligatoires et cohérents.' })
