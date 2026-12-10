@@ -1,10 +1,11 @@
 import { getTranslations } from 'next-intl/server'
 import { apiFetch } from '@/lib/api'
 import { getCurrentUser } from '@/lib/current-user'
-import type { Paginated } from '@/lib/types'
+import type { MeterRow, Paginated } from '@/lib/types'
 import { formatAmount } from '@mizan/shared'
 import { Link } from '@/i18n/navigation'
 import { ReconciliationFindingAction } from './reconciliation-status-action'
+import { CreateSonedeRunForm } from './create-sonede-run-form'
 
 interface ReconciliationRunRow {
   id: string
@@ -18,6 +19,13 @@ interface ReconciliationRunRow {
   status: string
   requiresManualReview: boolean
   _count: { invoices: number }
+}
+
+interface RealReadingOption {
+  id: string
+  readingDate: string
+  currentIndex: string | null
+  source: string
 }
 
 interface ReconciliationFindingRow {
@@ -44,7 +52,7 @@ export default async function ReconciliationPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ status?: string; q?: string }>
+  searchParams: Promise<{ status?: string; q?: string; meterId?: string }>
 }) {
   const { locale } = await params
   const filters = await searchParams
@@ -52,6 +60,7 @@ export default async function ReconciliationPage({
   const t = await getTranslations('reconciliation')
   const tCommon = await getTranslations('common')
   const user = await getCurrentUser()
+  const canCreateRun = user?.permissions.includes('reconciliation.update') ?? false
   const canUpdate = user?.permissions.includes('reconciliation.update') ?? false
   const canValidate = user?.permissions.includes('reconciliation.validate') ?? false
 
@@ -64,7 +73,15 @@ export default async function ReconciliationPage({
     `/reconciliation?${query}`,
   ).catch(() => null)
   const rows = findings?.data ?? []
-  const runs = await apiFetch<ReconciliationRunRow[]>('/reconciliation/runs').catch(() => null)
+  const [runs, metersData, readingsData] = await Promise.all([
+    apiFetch<ReconciliationRunRow[]>('/reconciliation/runs').catch(() => null),
+    canCreateRun ? apiFetch<Paginated<MeterRow>>('/meters?pageSize=100').catch(() => null) : Promise.resolve(null),
+    canCreateRun && filters.meterId
+      ? apiFetch<Paginated<RealReadingOption>>(`/readings?meterId=${encodeURIComponent(filters.meterId)}&pageSize=100`).catch(() => null)
+      : Promise.resolve(null),
+  ])
+  const meters = metersData?.data ?? []
+  const realReadings = (readingsData?.data ?? []).filter((reading) => reading.source !== 'estimated' && reading.currentIndex !== null)
 
   return (
     <div className="space-y-5">
@@ -76,6 +93,32 @@ export default async function ReconciliationPage({
       </div>
 
 
+
+      {canCreateRun && (
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">{t('createRunTitle')}</h3>
+            <p className="mt-1 text-sm text-slate-500">{t('createRunSubtitle')}</p>
+          </div>
+          <form method="get" className="card flex flex-wrap items-end gap-3 p-4">
+            <label className="label min-w-64 flex-1">
+              {t('meter')}
+              <select name="meterId" defaultValue={filters.meterId ?? ''} className="input mt-1">
+                <option value="">{t('selectMeter')}</option>
+                {meters.map((meter) => <option key={meter.id} value={meter.id}>{meter.code}</option>)}
+              </select>
+            </label>
+            <button type="submit" className="btn-ghost">{t('loadReadings')}</button>
+          </form>
+          {filters.meterId && (
+            meters.some((meter) => meter.id === filters.meterId) ? (
+              <CreateSonedeRunForm locale={locale} meterId={filters.meterId} readings={realReadings} />
+            ) : (
+              <div className="card p-4 text-sm text-rose-600">{t('meterNotFound')}</div>
+            )
+          )}
+        </section>
+      )}
       <section className="space-y-3">
         <div>
           <h3 className="text-base font-semibold text-slate-900">{t('sonedeRunsTitle')}</h3>
