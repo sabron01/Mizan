@@ -73,6 +73,12 @@ export function InvoiceForm({
     METER_NOT_FOUND: 'meterUnavailable',
     PERIOD_NOT_FOUND: 'periodUnavailable',
     TARIFF_NOT_FOUND: 'noTariff',
+    REAL_INDEX_REQUIRED: 'realIndexRequired',
+    BILLED_QUANTITY_MISMATCH: 'billedQuantityMismatch',
+    ESTIMATED_QUANTITY_REQUIRED: 'estimatedQuantityRequired',
+    WATER_AMOUNT_REQUIRED: 'waterAmountRequired',
+    INVOICE_PERIOD_REQUIRED: 'invoicePeriodRequired',
+    INVALID_INVOICE_PERIOD: 'invalidInvoicePeriod',
   }
 
   return (
