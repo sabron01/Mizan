@@ -11,12 +11,16 @@ export const invoiceLineSchema = z.object({
   labelFr: z.string().trim().min(1).max(160),
   labelAr: z.string().trim().min(1).max(160).optional().nullable(),
   quantity: z.preprocess(
-    (val) => (val === '' || val === null || val === undefined ? undefined : Number(String(val))),
-    z.number().min(0),
+    (val) => (val === '' || val === null || val === undefined ? null : Number(String(val))),
+    z.number().min(0).nullable(),
   ),
   unitPrice: z.preprocess(
     (val) => (val === '' || val === null || val === undefined ? undefined : Number(String(val))),
     z.number().min(0),
+  ),
+  amount: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : Number(String(val))),
+    z.number().min(0).optional(),
   ),
   position: z.coerce.number().int().min(0).default(0),
 })
@@ -25,6 +29,16 @@ export const invoiceSchema = z.object({
   meterId: z.string().uuid(),
   periodId: z.string().uuid().optional().nullable(),
   invoiceDate: z.coerce.date(),
+  periodStart: z.coerce.date().optional().nullable(),
+  periodEnd: z.coerce.date().optional().nullable(),
+  readingMode: z.enum(['actual_index', 'estimated_index', 'no_new_index']).optional().nullable(),
+  previousIndex: decimal(),
+  currentIndex: decimal(),
+  billedConsumptionM3: decimal(),
+  waterAmount: z.preprocess(
+    (val) => (val === '' || val === null || val === undefined ? undefined : Number(String(val))),
+    z.number().min(0).optional(),
+  ),
   dueDate: z.coerce.date().optional().nullable(),
   lines: z.array(invoiceLineSchema).min(1),
   paidAmount: z.preprocess(
@@ -33,6 +47,21 @@ export const invoiceSchema = z.object({
   ),
   sonedeInvoiceNumber: z.string().trim().max(100).optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
+}).superRefine((value, ctx) => {
+  if (value.periodStart && value.periodEnd && value.periodStart >= value.periodEnd) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['periodEnd'], message: 'INVALID_INVOICE_PERIOD' })
+  }
+  if (value.readingMode === 'actual_index') {
+    if (value.previousIndex == null || value.currentIndex == null || value.currentIndex < value.previousIndex) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['currentIndex'], message: 'REAL_INDEX_REQUIRED' })
+    }
+  }
+  if (value.readingMode === 'estimated_index' && value.billedConsumptionM3 == null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['billedConsumptionM3'], message: 'ESTIMATED_QUANTITY_REQUIRED' })
+  }
+  if (value.readingMode === 'no_new_index' && value.billedConsumptionM3 != null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['billedConsumptionM3'], message: 'NO_NEW_INDEX_QUANTITY_MUST_BE_UNKNOWN' })
+  }
 })
 
 export const updateInvoiceSchema = z.object({
