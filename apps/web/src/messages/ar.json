@@ -554,7 +554,19 @@
     "control_compliant": "مطابق",
     "control_missing_charge": "المعاليم غير موجودة",
     "control_unjustified_charge": "معاليم غير مستحقة",
-    "control_manual_review": "مراقبة يدوية"
+    "control_manual_review": "مراقبة يدوية",
+    "setMeterStatus": "تحديد حالة التطهير",
+    "meterStatus": "حالة التطهير",
+    "effectiveFrom": "تاريخ السريان",
+    "effectiveTo": "تاريخ الانتهاء (غير شامل)",
+    "saveStatus": "حفظ الحالة",
+    "statusSaved": "تم حفظ الحالة.",
+    "meterStatusHistory": "سجل حالة التطهير للعداد",
+    "currentMeterStatus": "الحالة الحالية",
+    "history": "السجل",
+    "noStatusHistory": "لا يوجد سجل. الحالة الافتراضية هي «للتثبت».",
+    "backToSanitation": "العودة إلى التطهير",
+    "createdAt": "تاريخ التسجيل"
   },
   "reconciliation": {
     "title": "المطابقة",
