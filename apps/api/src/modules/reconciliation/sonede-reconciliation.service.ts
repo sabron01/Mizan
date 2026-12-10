@@ -56,6 +56,9 @@ export class SonedeReconciliationService {
       throw new BadRequestException({ code: 'INVOICE_SEQUENCE_EMPTY', message: 'Aucune facture ne couvre l’intervalle entre ces deux lectures.' })
     }
 
+    if (start.currentIndex === null || end.currentIndex === null) {
+      throw new BadRequestException({ code: 'REAL_READING_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
+    }
     const actual = new Prisma.Decimal(end.currentIndex).minus(start.currentIndex)
     const billedAmount = invoices.reduce((sum, invoice) => sum.plus(invoice.waterAmount), new Prisma.Decimal(0))
     const intermediate = invoices.slice(0, -1)
