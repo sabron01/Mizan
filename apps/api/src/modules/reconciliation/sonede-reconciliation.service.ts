@@ -233,10 +233,14 @@ export class SonedeReconciliationService {
         }))
       }
 
-      await tx.invoice.update({
-        where: { id: closingInvoice.id },
-        data: { actualConsumptionM3: actual },
-      })
+      for (const item of prepared) {
+        if (item.quantity !== null) {
+          await tx.invoice.update({
+            where: { id: item.invoice.id },
+            data: { actualConsumptionM3: item.quantity },
+          })
+        }
+      }
       return { ...run, invoices: runInvoices }
     })
 
