@@ -89,9 +89,31 @@ export class MeterBillingSchedulesService {
       // Son mois d'ancrage est donc dérivé, pas choisi librement par l'utilisateur.
       startMonth = effectiveFrom.getUTCMonth() + 1
     } else {
-      effectiveFrom = input.effectiveFrom ? day(input.effectiveFrom) : this.nextStartForMonth(input.startMonth)
-      if (effectiveFrom.getUTCDate() !== 1 || effectiveFrom.getUTCMonth() + 1 !== input.startMonth) {
-        throw new ConflictException({ code: 'INVALID_EFFECTIVE_DATE', message: 'La date de début doit être le premier jour du mois de départ.' })
+      const today = day(new Date())
+      if (input.effectiveFrom) {
+        effectiveFrom = day(input.effectiveFrom)
+        const proposedCycle = this.cycles.generate({
+          startMonth: input.startMonth,
+          cycleMonths: input.cycleMonths,
+          from: effectiveFrom,
+          count: 1,
+        })[0]
+        if (proposedCycle.start.getTime() !== effectiveFrom.getTime() || effectiveFrom < today) {
+          throw new ConflictException({
+            code: 'INVALID_EFFECTIVE_DATE',
+            message: 'La date de début doit correspondre à une frontière de cycle complète, présente ou future.',
+          })
+        }
+      } else {
+        const currentCycle = this.cycles.generate({
+          startMonth: input.startMonth,
+          cycleMonths: input.cycleMonths,
+          from: today,
+          count: 1,
+        })[0]
+        effectiveFrom = currentCycle.start.getTime() === today.getTime()
+          ? currentCycle.start
+          : currentCycle.endExclusive
       }
     }
 
@@ -183,14 +205,4 @@ export class MeterBillingSchedulesService {
     })
   }
 
-  private nextStartForMonth(month: number) {
-    const now = new Date()
-    let year = now.getUTCFullYear()
-    let date = new Date(Date.UTC(year, month - 1, 1))
-    if (date < day(now)) {
-      year += 1
-      date = new Date(Date.UTC(year, month - 1, 1))
-    }
-    return date
-  }
 }
