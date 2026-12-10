@@ -156,7 +156,10 @@ export class InvoicesService {
     })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
 
-    let lines = input.lines
+    let lines: Array<InvoiceLineInput & { quantity: number | null }> = input.lines.map((line) => ({
+      ...line,
+      quantity: line.quantity ?? null,
+    }))
     if (input.readingMode === 'estimated_index') {
       if (input.billedConsumptionM3 == null) {
         throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
