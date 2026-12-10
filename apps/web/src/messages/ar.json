@@ -365,7 +365,8 @@
     "filterPeriod": "الفترة",
     "filterApply": "تصفية",
     "filterReset": "إعادة ضبط",
-    "createInvoice": "فاتورة"
+    "createInvoice": "فاتورة",
+    "estimatedQuantityHint": "أدخل الكمية التقديرية دون إدخال مؤشر حقيقي."
   },
   "invoices": {
     "title": "الفواتير",
@@ -439,7 +440,16 @@
     "noPayments": "لا توجد دفعات مسجلة.",
     "statusHistory": "سجل الحالات",
     "sheetSubtitle": "بلدية تطاوين",
-    "sheetTitle": "فاتورة"
+    "sheetTitle": "فاتورة",
+    "readingMode": "طريقة فوترة الشركة الوطنية لاستغلال وتوزيع المياه",
+    "actualIndexMode": "مؤشر حقيقي",
+    "estimatedIndexMode": "مؤشر تقديري",
+    "noNewIndexMode": "دون مؤشر جديد",
+    "previousRealIndex": "المؤشر السابق",
+    "currentRealIndex": "المؤشر الحقيقي الجديد",
+    "sonedePeriodStart": "بداية فترة الشركة",
+    "sonedePeriodEnd": "نهاية فترة الشركة",
+    "sonedeWaterAmount": "مبلغ استهلاك الماء (د.ت)"
   },
   "sanitation": {
     "title": "التطهير",
