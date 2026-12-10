@@ -365,7 +365,8 @@
     "filterPeriod": "Période",
     "filterApply": "Filtrer",
     "filterReset": "Réinitialiser",
-    "createInvoice": "Facturer"
+    "createInvoice": "Facturer",
+    "estimatedQuantityHint": "Saisissez la quantité estimée sans renseigner d’index réel."
   },
   "invoices": {
     "title": "Factures",
@@ -439,7 +440,16 @@
     "noPayments": "Aucun paiement enregistré.",
     "statusHistory": "Historique des statuts",
     "sheetSubtitle": "Municipalité de Tataouine",
-    "sheetTitle": "Facture"
+    "sheetTitle": "Facture",
+    "readingMode": "Mode de facturation SONEDE",
+    "actualIndexMode": "Index réel",
+    "estimatedIndexMode": "Index estimé",
+    "noNewIndexMode": "Sans nouvel index",
+    "previousRealIndex": "Index précédent",
+    "currentRealIndex": "Nouvel index réel",
+    "sonedePeriodStart": "Début de période SONEDE",
+    "sonedePeriodEnd": "Fin de période SONEDE",
+    "sonedeWaterAmount": "Montant eau SONEDE (DT)"
   },
   "sanitation": {
     "title": "Assainissement",
