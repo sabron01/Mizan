@@ -99,6 +99,9 @@ export class ReadingsService {
       if (input.previousIndex == null || input.currentIndex == null) {
         throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
       }
+      if (input.previousIndex < 0 || input.currentIndex < 0) {
+        throw new BadRequestException({ code: 'INDEX_MUST_BE_NON_NEGATIVE', message: 'Les index ne peuvent pas être négatifs.' })
+      }
       quantity = Number(input.currentIndex) - Number(input.previousIndex)
       if (quantity < 0) {
         throw new BadRequestException({ code: 'INCONSISTENT_INDEX', message: "L'index courant doit être supérieur ou égal à l'index précédent." })
@@ -191,6 +194,7 @@ export class ReadingsService {
       throw new BadRequestException({ code: 'REAL_QUANTITY_IS_DERIVED', message: 'La quantité d’un relevé réel est calculée à partir des index.' })
     } else if (input.source !== undefined || input.previousIndex !== undefined || input.currentIndex !== undefined) {
       if (prev == null || curr == null) throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
+      if (Number(prev) < 0 || Number(curr) < 0) throw new BadRequestException({ code: 'INDEX_MUST_BE_NON_NEGATIVE', message: 'Les index ne peuvent pas être négatifs.' })
       quantity = Number(curr) - Number(prev)
       if (quantity < 0) throw new BadRequestException({ code: 'INCONSISTENT_INDEX', message: "L'index courant doit être supérieur ou égal à l'index précédent." })
     }
