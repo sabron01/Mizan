@@ -69,6 +69,11 @@ export const PERMISSION_CATALOG = [
   { code: 'reconciliation.validate', module: 'reconciliation', action: 'validate', labelFr: 'Valider le rapprochement', labelAr: 'المصادقة على المطابقة' },
   { code: 'reconciliation.export', module: 'reconciliation', action: 'export', labelFr: 'Exporter le rapprochement', labelAr: 'تصدير المطابقة' },
 
+  // Workflow des anomalies SONEDE
+  { code: 'anomalies.read', module: 'anomalies', action: 'read', labelFr: 'Consulter les anomalies', labelAr: 'عرض الإخلالات' },
+  { code: 'anomalies.update', module: 'anomalies', action: 'update', labelFr: 'Traiter les anomalies', labelAr: 'معالجة الإخلالات' },
+  { code: 'anomalies.validate', module: 'anomalies', action: 'validate', labelFr: 'Valider les anomalies', labelAr: 'المصادقة على الإخلالات' },
+
   // Rapports et communication
   { code: 'reports.read', module: 'reports', action: 'read', labelFr: 'Consulter les rapports', labelAr: 'عرض التقارير' },
   { code: 'reports.export', module: 'reports', action: 'export', labelFr: 'Générer et exporter les rapports', labelAr: 'إنشاء وتصدير التقارير' },
