@@ -44,4 +44,25 @@ export class AnomaliesController {
   ) {
     return this.anomalies.transition(id, body, actor)
   }
+
+  @Post(':id/validate')
+  @RequirePermissions('anomalies.validate')
+  validate(
+    @Param('id') id: string,
+    @Body(new ZodPipe(transitionAnomalySchema)) body: z.infer<typeof transitionAnomalySchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    if (body.status !== 'closed') return this.anomalies.rejectTransition(id, body, actor)
+    return this.anomalies.transition(id, body, actor)
+  }
+
+  @Post(':id/reject')
+  @RequirePermissions('anomalies.validate')
+  reject(
+    @Param('id') id: string,
+    @Body(new ZodPipe(transitionAnomalySchema)) body: z.infer<typeof transitionAnomalySchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return this.anomalies.transition(id, body, actor)
+  }
 }
