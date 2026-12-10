@@ -554,7 +554,19 @@
     "control_compliant": "Conforme",
     "control_missing_charge": "Frais absents",
     "control_unjustified_charge": "Frais indus",
-    "control_manual_review": "Contrôle manuel"
+    "control_manual_review": "Contrôle manuel",
+    "setMeterStatus": "Définir le statut d'assainissement",
+    "meterStatus": "Statut d'assainissement",
+    "effectiveFrom": "Date d'effet",
+    "effectiveTo": "Date de fin (exclusive)",
+    "saveStatus": "Enregistrer le statut",
+    "statusSaved": "Statut enregistré.",
+    "meterStatusHistory": "Historique d'assainissement du compteur",
+    "currentMeterStatus": "Statut actuel",
+    "history": "Historique",
+    "noStatusHistory": "Aucun historique. Le statut est « À vérifier » par défaut.",
+    "backToSanitation": "Retour à l'assainissement",
+    "createdAt": "Date d'enregistrement"
   },
   "reconciliation": {
     "title": "Rapprochement",
