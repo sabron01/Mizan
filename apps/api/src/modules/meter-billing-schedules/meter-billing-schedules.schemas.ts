@@ -13,7 +13,7 @@ export const createScheduleSchema = z.object({
 })
 export const previewScheduleSchema = z.object({
   startMonth: z.coerce.number().int().min(1).max(12),
-  cycleMonths: z.coerce.number().int().min(1).max(12).default(3),
+  cycleMonths: z.coerce.number().int().min(1).max(120).default(3),
   from: z.coerce.date().optional(),
   count: z.coerce.number().int().min(1).max(24).default(8),
 })

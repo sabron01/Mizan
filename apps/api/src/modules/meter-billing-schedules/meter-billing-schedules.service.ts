@@ -3,7 +3,6 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
-import { Prisma } from '@prisma/client'
 import { PrismaService } from '../../prisma/prisma.service'
 import { AuditService } from '../audit/audit.service'
 import { BillingCycleService } from './billing-cycle.service'
@@ -14,7 +13,6 @@ type CreateScheduleInput = z.infer<typeof createScheduleSchema>
 type PreviewInput = z.infer<typeof previewScheduleSchema>
 
 const day = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
-const sameDay = (a: Date, b: Date) => day(a).getTime() === day(b).getTime()
 
 @Injectable()
 export class MeterBillingSchedulesService {
@@ -75,21 +73,21 @@ export class MeterBillingSchedulesService {
       orderBy: { effectiveFrom: 'desc' },
     })
     let effectiveFrom: Date
+    let startMonth = input.startMonth
     if (active) {
       const today = day(new Date())
+      if (day(active.effectiveFrom) > today) {
+        throw new ConflictException({ code: 'SCHEDULE_NOT_STARTED', message: 'Un calendrier futur est déjà programmé pour ce compteur.' })
+      }
       effectiveFrom = this.cycles.nextBoundary({
         startMonth: active.startMonth,
         cycleMonths: active.cycleMonths,
         effectiveFrom: active.effectiveFrom,
         after: today,
       })
-      if (input.startMonth !== effectiveFrom.getUTCMonth() + 1) {
-        throw new ConflictException({
-          code: 'START_MONTH_MISMATCH',
-          message: `Le nouveau calendrier doit commencer au mois de la prochaine frontière de cycle (${effectiveFrom.getUTCMonth() + 1}).`,
-          effectiveFrom: effectiveFrom.toISOString().slice(0, 10),
-        })
-      }
+      // Le nouveau cycle démarre exactement à la frontière complète du cycle précédent.
+      // Son mois d'ancrage est donc dérivé, pas choisi librement par l'utilisateur.
+      startMonth = effectiveFrom.getUTCMonth() + 1
     } else {
       effectiveFrom = input.effectiveFrom ? day(input.effectiveFrom) : this.nextStartForMonth(input.startMonth)
       if (effectiveFrom.getUTCDate() !== 1 || effectiveFrom.getUTCMonth() + 1 !== input.startMonth) {
@@ -107,7 +105,7 @@ export class MeterBillingSchedulesService {
       return tx.meterBillingSchedule.create({
         data: {
           meterId,
-          startMonth: input.startMonth,
+          startMonth,
           cycleMonths: input.cycleMonths,
           effectiveFrom,
           reason: input.reason ?? null,

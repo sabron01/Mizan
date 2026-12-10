@@ -22,7 +22,7 @@ export class BillingCycleService {
       throw new Error('startMonth doit être compris entre 1 et 12.')
     }
     if (!Number.isInteger(cycleMonths) || cycleMonths < 1 || cycleMonths > 120) {
-      throw new Error('cycleMonths doit être compris entre 1 et 12.')
+      throw new Error('cycleMonths doit être compris entre 1 et 120.')
     }
     const from = utcDate(input.from.getUTCFullYear(), input.from.getUTCMonth(), 1)
     const anchorMonth = startMonth - 1
