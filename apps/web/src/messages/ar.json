@@ -449,7 +449,14 @@
     "currentRealIndex": "المؤشر الحقيقي الجديد",
     "sonedePeriodStart": "بداية فترة الشركة",
     "sonedePeriodEnd": "نهاية فترة الشركة",
-    "sonedeWaterAmount": "مبلغ استهلاك الماء (د.ت)"
+    "sonedeWaterAmount": "مبلغ استهلاك الماء (د.ت)",
+    "invoices": {
+      "billedQuantity": "الكمية المفوترة حسب الشركة",
+      "actualQuantity": "الكمية الحقيقية بعد التسوية",
+      "provisional": "فاتورة مؤقتة",
+      "periodStart": "بداية الفترة",
+      "periodEnd": "نهاية الفترة"
+    }
   },
   "sanitation": {
     "title": "التطهير",
