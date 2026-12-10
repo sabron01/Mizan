@@ -18,8 +18,9 @@ export async function createInvoiceAction(
       type: 'water',
       labelFr: 'Eau',
       labelAr: 'الماء',
-      quantity: number('quantity'),
+      quantity: text('billedConsumptionM3') ? number('billedConsumptionM3') : null,
       unitPrice: number('unitPrice'),
+      ...(text('waterAmount') ? { amount: number('waterAmount') } : {}),
       position: 0,
     },
   ]
@@ -53,6 +54,15 @@ export async function createInvoiceAction(
     periodId: text('periodId') || null,
     invoiceDate: text('invoiceDate'),
     dueDate: text('dueDate') || null,
+    periodStart: text('periodStart') || null,
+    periodEnd: text('periodEnd') || null,
+    readingMode: text('readingMode') || 'actual_index',
+    previousIndex: text('previousIndex') ? number('previousIndex') : null,
+    currentIndex: text('currentIndex') ? number('currentIndex') : null,
+    billedConsumptionM3: text('readingMode') === 'no_new_index'
+      ? null
+      : (text('billedConsumptionM3') ? number('billedConsumptionM3') : null),
+    waterAmount: text('waterAmount') ? number('waterAmount') : null,
     sonedeInvoiceNumber: text('sonedeInvoiceNumber') || null,
     notes: text('notes') || null,
     paidAmount: 0,
