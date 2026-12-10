@@ -586,7 +586,13 @@
     "theoreticalWater": "المبلغ النظري",
     "difference": "الفارق",
     "status_calculated": "تم الاحتساب",
-    "status_manual_review": "يتطلب مراجعة يدوية"
+    "status_manual_review": "يتطلب مراجعة يدوية",
+    "sonedeRunDetailTitle": "تفاصيل مطابقة الصوناد",
+    "manualReviewNotice": "تتطلب هذه المطابقة مراجعة يدوية. لا تسمح الكميات أو التعريفة بتوزيع آلي موثوق.",
+    "readingInterval": "الفترة بين القراءتين الفعليتين",
+    "includedInvoices": "الفواتير المشمولة في المطابقة",
+    "invoice": "الفاتورة",
+    "allocatedActual": "الكمية الفعلية الموزعة"
   },
   "correspondence": {
     "title": "المراسلات",
