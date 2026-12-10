@@ -592,7 +592,16 @@
     "readingInterval": "Intervalle des lectures réelles",
     "includedInvoices": "Factures incluses dans le rapprochement",
     "invoice": "Facture",
-    "allocatedActual": "Quantité réelle affectée"
+    "allocatedActual": "Quantité réelle affectée",
+    "createRunTitle": "Lancer un rapprochement",
+    "createRunSubtitle": "Sélectionnez un compteur puis deux lectures réelles consécutives.",
+    "selectMeter": "Choisir un compteur",
+    "loadReadings": "Charger les lectures",
+    "selectReading": "Choisir une lecture réelle",
+    "calculateRun": "Calculer le rapprochement",
+    "createRunError": "Le rapprochement n’a pas pu être calculé. Vérifiez les lectures, les factures et les tarifs.",
+    "createRunSuccess": "Le rapprochement a été enregistré.",
+    "meterNotFound": "Compteur introuvable."
   },
   "correspondence": {
     "title": "Correspondances",
