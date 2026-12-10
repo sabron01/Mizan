@@ -167,7 +167,7 @@ export class InvoicesService {
       }
       lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
     }
-    if (input.periodId) {
+    if (input.periodId && input.readingMode !== 'no_new_index') {
       const period = await this.prisma.billingPeriod.findUnique({
         where: { id: input.periodId },
         include: { exercise: { select: { status: true } } },
@@ -194,7 +194,7 @@ export class InvoicesService {
           message: 'Aucun tarif valide ne correspond à la catégorie et à la date de facture.',
         })
       }
-      const waterLine = input.lines.find((line) => line.type === 'water')
+      const waterLine = lines.find((line) => line.type === 'water')
       if (!waterLine) {
         throw new BadRequestException({
           code: 'WATER_LINE_REQUIRED',
