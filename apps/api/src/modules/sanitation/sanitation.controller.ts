@@ -22,6 +22,8 @@ import {
   sanitationRuleSchema,
   updateSanitationRuleSchema,
   listSanitationRulesSchema,
+  meterSanitationStatusSchema,
+  listSanitationChecksSchema,
 } from './sanitation.schemas'
 
 @ApiTags('Assainissement')
@@ -29,6 +31,30 @@ import {
 @Controller('sanitation')
 export class SanitationController {
   constructor(private readonly sanitation: SanitationService) {}
+
+  // ---------- SONEDE meter status and invoice controls ----------
+
+  @Get('meters/:meterId/status-history')
+  @RequirePermissions('sanitation.read')
+  listMeterStatuses(@Param('meterId') meterId: string) {
+    return this.sanitation.listMeterStatuses(meterId)
+  }
+
+  @Post('meters/:meterId/status-history')
+  @RequirePermissions('sanitation.update')
+  createMeterStatus(
+    @Param('meterId') meterId: string,
+    @Body(new ZodPipe(meterSanitationStatusSchema)) body: z.infer<typeof meterSanitationStatusSchema>,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return this.sanitation.createMeterStatus(meterId, body, actor.id)
+  }
+
+  @Get('checks')
+  @RequirePermissions('sanitation.read')
+  listInvoiceChecks(@Query(new ZodPipe(listSanitationChecksSchema)) query: z.infer<typeof listSanitationChecksSchema>) {
+    return this.sanitation.listInvoiceChecks(query)
+  }
 
   // ---------- Rules ----------
 
