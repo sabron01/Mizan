@@ -181,12 +181,12 @@ export function InvoiceForm({
         <textarea name="notes" rows={3} maxLength={2000} className="input mt-1" />
       </label>
       <div className="rounded-lg bg-slate-50 p-4 sm:col-span-2">
-        {!tariff && meterId && periodId && <p className="mb-2 text-sm text-rose-700">{t('noTariff')}</p>}
+        {!tariff && readingMode !== 'no_new_index' && meterId && periodId && <p className="mb-2 text-sm text-rose-700">{t('noTariff')}</p>}
         <p className="text-sm text-slate-500">{t('estimatedTotal')}</p>
         <p className="mt-1 text-xl font-semibold text-slate-900">{formatAmount(total, locale as 'fr' | 'ar')}</p>
       </div>
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0 || !tariff} className="btn-primary">
+        <button type="submit" disabled={pending || meters.length === 0 || periods.length === 0 || (readingMode !== 'no_new_index' && !tariff)} className="btn-primary">
           {pending ? t('saving') : t('submitForVerification')}
         </button>
         {meters.length === 0 && <p className="mt-2 text-sm text-slate-500">{t('noActiveMeters')}</p>}
