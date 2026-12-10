@@ -28,7 +28,7 @@ Lorsqu'une facture est créée avec un tarif :
 
 - `applicable` sur toute la période : génération des frais selon le taux d'assainissement du tarif.
 - `exempt` sur toute la période : aucune ligne d'assainissement n'est générée.
-- `to_verify`, historique absent/incomplet, période manquante ou changement de statut pendant la période : aucun frais automatique ; une éventuelle ligne d'assainissement fournie manuellement est conservée et la facture est créée au statut `to_verify`.
+- `to_verify`, historique absent/incomplet, période manquante, facture sans nouvel index (quantité inconnue) ou changement de statut pendant la période : aucun frais automatique ; une éventuelle ligne d'assainissement fournie manuellement est conservée et la facture est créée au statut `to_verify`.
 - Les redevances fixes et les lignes d'eau continuent d'être calculées selon leurs règles existantes.
 - Le contrôle ne déduit jamais le statut de `MeterCategory.sanitationExempt`.
 
