@@ -258,6 +258,19 @@ export class SonedeReconciliationService {
     return result
   }
 
+  async listAllRuns() {
+    return this.prisma.reconciliationRun.findMany({
+      include: {
+        meter: { select: { id: true, code: true, sonedeNumber: true } },
+        startReading: true,
+        endReading: true,
+        _count: { select: { invoices: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    })
+  }
+
   async listRuns(meterId: string) {
     const meter = await this.prisma.meter.findUnique({ where: { id: meterId }, select: { id: true } })
     if (!meter) throw new NotFoundException({ code: 'METER_NOT_FOUND', message: 'Compteur introuvable.' })
