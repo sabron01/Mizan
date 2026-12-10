@@ -51,4 +51,15 @@ describe('invoiceSchema SONEDE reading modes', () => {
     })
     expect(result.success).toBe(false)
   })
+  it('rejects a quantity on a no-new-index invoice line', () => {
+    const result = invoiceSchema.safeParse({
+      ...base,
+      readingMode: 'no_new_index',
+      billedConsumptionM3: null,
+      waterAmount: 24.5,
+      lines: [{ type: 'water', labelFr: 'Eau', quantity: 10, unitPrice: 0, amount: 24.5 }],
+    })
+    expect(result.success).toBe(false)
+  })
+
 })
