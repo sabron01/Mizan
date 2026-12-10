@@ -586,7 +586,13 @@
     "theoreticalWater": "Montant théorique",
     "difference": "Écart",
     "status_calculated": "Calculé",
-    "status_manual_review": "À examiner manuellement"
+    "status_manual_review": "À examiner manuellement",
+    "sonedeRunDetailTitle": "Détail du rapprochement SONEDE",
+    "manualReviewNotice": "Ce rapprochement nécessite une vérification manuelle. Les quantités ou le tarif ne permettent pas une répartition automatique fiable.",
+    "readingInterval": "Intervalle des lectures réelles",
+    "includedInvoices": "Factures incluses dans le rapprochement",
+    "invoice": "Facture",
+    "allocatedActual": "Quantité réelle affectée"
   },
   "correspondence": {
     "title": "Correspondances",
