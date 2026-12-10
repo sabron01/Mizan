@@ -25,7 +25,8 @@ export async function transitionAnomalyAction(locale: string, anomalyId: string,
     comment: String(formData.get('comment') ?? '').trim(),
   }
   try {
-    await apiFetch(`/anomalies/${anomalyId}/transitions`, { method: 'POST', body: JSON.stringify(body) })
+    const endpoint = body.status === 'closed' ? 'validate' : body.status === 'rejected' ? 'reject' : 'transitions'
+    await apiFetch(`/anomalies/${anomalyId}/${endpoint}`, { method: 'POST', body: JSON.stringify(body) })
     revalidatePath(`/${locale}/anomalies`)
     revalidatePath(`/${locale}/anomalies/${anomalyId}`)
     return { ok: true as const }
