@@ -449,7 +449,14 @@
     "currentRealIndex": "Nouvel index réel",
     "sonedePeriodStart": "Début de période SONEDE",
     "sonedePeriodEnd": "Fin de période SONEDE",
-    "sonedeWaterAmount": "Montant eau SONEDE (DT)"
+    "sonedeWaterAmount": "Montant eau SONEDE (DT)",
+    "invoices": {
+      "billedQuantity": "Quantité facturée SONEDE",
+      "actualQuantity": "Quantité réelle régularisée",
+      "provisional": "Facture provisoire",
+      "periodStart": "Début de période",
+      "periodEnd": "Fin de période"
+    }
   },
   "sanitation": {
     "title": "Assainissement",
