@@ -27,6 +27,9 @@ export const readingSchema = readingBaseSchema.superRefine((value, ctx) => {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['previousIndex'], message: 'ESTIMATED_READING_HAS_NO_REAL_INDEX' })
     }
   } else {
+    if ((value.previousIndex != null && value.previousIndex < 0) || (value.currentIndex != null && value.currentIndex < 0)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['previousIndex'], message: 'INDEX_MUST_BE_NON_NEGATIVE' })
+    }
     if (value.previousIndex == null || value.currentIndex == null) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['currentIndex'], message: 'REAL_INDEX_REQUIRED' })
     }
