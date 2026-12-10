@@ -187,6 +187,8 @@ export class ReadingsService {
       if (input.previousIndex !== undefined || input.currentIndex !== undefined) {
         throw new BadRequestException({ code: 'ESTIMATED_READING_HAS_NO_REAL_INDEX', message: 'Un relevé estimé ne comporte pas d’index réel.' })
       }
+    } else if (input.quantity !== undefined) {
+      throw new BadRequestException({ code: 'REAL_QUANTITY_IS_DERIVED', message: 'La quantité d’un relevé réel est calculée à partir des index.' })
     } else if (input.source !== undefined || input.previousIndex !== undefined || input.currentIndex !== undefined) {
       if (prev == null || curr == null) throw new BadRequestException({ code: 'REAL_INDEX_REQUIRED', message: 'Les deux index réels sont obligatoires.' })
       quantity = Number(curr) - Number(prev)
@@ -198,6 +200,7 @@ export class ReadingsService {
       data: {
         ...(input.periodId !== undefined ? { periodId: input.periodId } : {}),
         ...(input.readingDate !== undefined ? { readingDate: input.readingDate } : {}),
+        ...(input.source === 'estimated' ? { previousIndex: null, currentIndex: null } : {}),
         ...(input.previousIndex !== undefined ? { previousIndex: input.previousIndex } : {}),
         ...(input.currentIndex !== undefined ? { currentIndex: input.currentIndex } : {}),
         ...(quantity !== undefined ? { quantity } : {}),
