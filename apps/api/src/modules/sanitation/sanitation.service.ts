@@ -328,6 +328,12 @@ export class SanitationService {
           message: "La date d'effet doit être postérieure à la dernière date d'effet enregistrée.",
         })
       }
+      if (latest?.effectiveTo && input.effectiveFrom < latest.effectiveTo) {
+        throw new ConflictException({
+          code: 'SANITATION_STATUS_OVERLAP',
+          message: "La nouvelle période chevauche une période d'assainissement déjà enregistrée.",
+        })
+      }
 
       if (latest?.effectiveTo === null) {
         await tx.meterSanitationStatusHistory.update({
