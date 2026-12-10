@@ -40,6 +40,8 @@ export function InvoiceForm({
   const action = createInvoiceAction.bind(null, locale)
   const [state, formAction, pending] = useActionState(action, {} as { error?: string })
   const [quantity, setQuantity] = useState('')
+  const [readingMode, setReadingMode] = useState('actual_index')
+  const [waterAmountInput, setWaterAmountInput] = useState('')
   const [meterId, setMeterId] = useState('')
   const [periodId, setPeriodId] = useState('')
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10))
@@ -58,10 +60,12 @@ export function InvoiceForm({
   }, [invoiceDate, meterId, meters, periodId, periods, tariffs])
   const sanitationAmount = (Number(quantity) || 0) * Number(tariff?.sanitationRate ?? 0)
   const fixedFee = Number(tariff?.fixedFee ?? 0)
+  const calculatedWaterAmount = readingMode === 'no_new_index'
+    ? Number(waterAmountInput) || 0
+    : (Number(quantity) || 0) * Number(tariff?.pricePerM3 ?? 0)
   const total = useMemo(
-    () =>
-      (Number(quantity) || 0) * Number(tariff?.pricePerM3 ?? 0) + sanitationAmount + fixedFee,
-    [quantity, tariff, sanitationAmount, fixedFee],
+    () => calculatedWaterAmount + sanitationAmount + fixedFee,
+    [calculatedWaterAmount, sanitationAmount, fixedFee],
   )
   const errors: Record<string, string> = {
     PERIOD_CLOSED: 'periodClosed',
@@ -109,21 +113,56 @@ export function InvoiceForm({
         <input name="dueDate" type="date" className="input mt-1" />
       </label>
       <label className="label">
+        Mode de facturation SONEDE
+        <select name="readingMode" value={readingMode} onChange={(event) => setReadingMode(event.target.value)} className="input mt-1">
+          <option value="actual_index">Index réel</option>
+          <option value="estimated_index">Index estimé</option>
+          <option value="no_new_index">Sans nouvel index</option>
+        </select>
+      </label>
+      <label className="label">
         {t('quantity')}
         <input
-          name="quantity"
+          name="billedConsumptionM3"
           type="number"
           min="0"
           step="0.001"
-          required
-          value={quantity}
+          required={readingMode === 'estimated_index'}
+          disabled={readingMode === 'no_new_index'}
+          value={readingMode === 'no_new_index' ? '' : quantity}
           onChange={(event) => setQuantity(event.target.value)}
           className="input mt-1"
         />
       </label>
+      {readingMode === 'actual_index' && (
+        <>
+          <label className="label">
+            Index précédent
+            <input name="previousIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+          <label className="label">
+            Nouvel index réel
+            <input name="currentIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+        </>
+      )}
       <label className="label">
         {t('unitPrice')}
         <input name="unitPrice" type="number" value={tariff?.pricePerM3 ?? ''} readOnly className="input mt-1" />
+      </label>
+      {readingMode === 'no_new_index' && (
+        <label className="label">
+          Montant eau SONEDE (DT)
+          <input name="waterAmount" type="number" min="0" step="0.001" required value={waterAmountInput} onChange={(event) => setWaterAmountInput(event.target.value)} className="input mt-1" />
+        </label>
+      )}
+      <label className="label">
+        Début de période SONEDE
+        <input name="periodStart" type="date" className="input mt-1" />
+      </label>
+      <label className="label">
+        Fin de période SONEDE
+        <input name="periodEnd" type="date" className="input mt-1" />
       </label>
       <label className="label">
         {t('sanitationAmount')}
