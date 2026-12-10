@@ -1,0 +1,280 @@
+/*
+MIZAN SONEDE v1.0 — FRAGMENT PRISMA À INTÉGRER
+Ce fichier est un fragment de préparation, PAS un schema.prisma autonome.
+Fusionner les enums/modèles et les relations inverses dans le schema.prisma existant.
+Les noms de champs/relations doivent être vérifiés avec `prisma validate`
+lors de la phase d'implémentation (non exécutée ici).
+*/
+
+enum InvoiceReadingMode {
+  actual_index
+  estimated_index
+  no_new_index
+}
+
+enum SanitationStatus {
+  applicable
+  exempt
+  to_verify
+}
+
+enum AnomalyStatus {
+  new
+  in_progress
+  pending_validation
+  closed
+  rejected
+}
+
+model MeterBillingSchedule {
+  id          String   @id @default(uuid())
+  meterId     String   @map("meter_id")
+  startMonth  Int      @map("start_month")
+  cycleMonths Int      @default(3) @map("cycle_months")
+  effectiveFrom DateTime @map("effective_from")
+  effectiveTo   DateTime? @map("effective_to")
+  reason      String?
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  meter     Meter @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("MeterBillingScheduleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  alerts    BillingAlert[]
+
+  @@index([meterId, effectiveFrom])
+  @@map("meter_billing_schedules")
+}
+
+model TariffGrid {
+  id            String   @id @default(uuid())
+  name          String
+  categoryId    String?  @map("category_id")
+  meterId       String?  @map("meter_id")
+  legacyTariffId String? @unique @map("legacy_tariff_id")
+  validFrom     DateTime @map("valid_from")
+  validTo       DateTime? @map("valid_to")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  category  MeterCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  meter     Meter?         @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  legacyTariff Tariff?     @relation(fields: [legacyTariffId], references: [id], onDelete: Restrict)
+  bands     TariffBand[]
+  snapshots InvoiceTariffSnapshot[]
+
+  @@index([categoryId, validFrom])
+  @@index([meterId, validFrom])
+  @@map("tariff_grids")
+}
+
+model TariffBand {
+  id               String   @id @default(uuid())
+  tariffGridId     String   @map("tariff_grid_id")
+  maxConsumptionM3 Decimal? @db.Decimal(12, 3) @map("max_consumption_m3")
+  pricePerM3       Decimal  @db.Decimal(12, 3) @map("price_per_m3")
+  position         Int
+
+  tariffGrid TariffGrid @relation(fields: [tariffGridId], references: [id], onDelete: Restrict)
+
+  @@unique([tariffGridId, position])
+  @@map("tariff_bands")
+}
+
+model InvoiceTariffSnapshot {
+  id                    String   @id @default(uuid())
+  invoiceId             String   @map("invoice_id")
+  tariffGridId          String   @map("tariff_grid_id")
+  tariffBandId          String   @map("tariff_band_id")
+  version               Int      @default(1)
+  quantityM3            Decimal  @db.Decimal(12, 3) @map("quantity_m3")
+  pricePerM3            Decimal  @db.Decimal(12, 3) @map("price_per_m3")
+  theoreticalWaterAmount Decimal @db.Decimal(12, 3) @map("theoretical_water_amount")
+  calculatedAt          DateTime @default(now()) @map("calculated_at")
+
+  invoice    Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  tariffGrid TariffGrid @relation(fields: [tariffGridId], references: [id], onDelete: Restrict)
+  tariffBand TariffBand @relation(fields: [tariffBandId], references: [id], onDelete: Restrict)
+  runInvoices ReconciliationRunInvoice[]
+
+  @@unique([invoiceId, version])
+  @@index([invoiceId, calculatedAt])
+  @@map("invoice_tariff_snapshots")
+}
+
+model ReconciliationRun {
+  id                     String   @id @default(uuid())
+  meterId                String   @map("meter_id")
+  startReadingId         String   @map("start_reading_id")
+  endReadingId           String   @map("end_reading_id")
+  startIndex             Decimal  @db.Decimal(12, 3) @map("start_index")
+  endIndex               Decimal  @db.Decimal(12, 3) @map("end_index")
+  actualConsumptionM3    Decimal  @db.Decimal(12, 3) @map("actual_consumption_m3")
+  billedWaterAmount      Decimal  @db.Decimal(12, 3) @map("billed_water_amount")
+  theoreticalWaterAmount Decimal? @db.Decimal(12, 3) @map("theoretical_water_amount")
+  differenceAmount       Decimal? @db.Decimal(12, 3) @map("difference_amount")
+  status                 String   @default("calculated")
+  requiresManualReview   Boolean  @default(false) @map("requires_manual_review")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  meter         Meter @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  startReading Reading @relation("ReconciliationStartReading", fields: [startReadingId], references: [id], onDelete: Restrict)
+  endReading   Reading @relation("ReconciliationEndReading", fields: [endReadingId], references: [id], onDelete: Restrict)
+  invoices     ReconciliationRunInvoice[]
+  anomalies    Anomaly[]
+
+  @@unique([meterId, startReadingId, endReadingId])
+  @@index([meterId, createdAt])
+  @@map("reconciliation_runs")
+}
+
+model ReconciliationRunInvoice {
+  id                           String   @id @default(uuid())
+  reconciliationRunId          String   @map("reconciliation_run_id")
+  invoiceId                    String   @map("invoice_id")
+  billedConsumptionM3          Decimal? @db.Decimal(12, 3) @map("billed_consumption_m3")
+  allocatedActualConsumptionM3 Decimal? @db.Decimal(12, 3) @map("allocated_actual_consumption_m3")
+  billedWaterAmount            Decimal  @db.Decimal(12, 3) @map("billed_water_amount")
+  theoreticalWaterAmount       Decimal? @db.Decimal(12, 3) @map("theoretical_water_amount")
+  tariffSnapshotId             String?  @map("tariff_snapshot_id")
+  requiresManualReview         Boolean  @default(false) @map("requires_manual_review")
+
+  reconciliationRun ReconciliationRun @relation(fields: [reconciliationRunId], references: [id], onDelete: Cascade)
+  invoice           Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  tariffSnapshot    InvoiceTariffSnapshot? @relation(fields: [tariffSnapshotId], references: [id], onDelete: SetNull)
+
+  @@unique([reconciliationRunId, invoiceId])
+  @@index([invoiceId])
+  @@map("reconciliation_run_invoices")
+}
+
+model MeterSanitationStatusHistory {
+  id          String           @id @default(uuid())
+  meterId     String           @map("meter_id")
+  status      SanitationStatus
+  effectiveFrom DateTime       @map("effective_from")
+  effectiveTo   DateTime?      @map("effective_to")
+  reason      String?
+  createdById String?          @map("created_by_id")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  meter     Meter @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("SanitationStatusCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([meterId, effectiveFrom])
+  @@map("meter_sanitation_status_history")
+}
+
+model Anomaly {
+  id                  String        @id @default(uuid())
+  meterId             String        @map("meter_id")
+  invoiceId           String?       @map("invoice_id")
+  reconciliationRunId String?       @map("reconciliation_run_id")
+  type                String
+  description         String
+  status              AnomalyStatus @default(new)
+  assignedToId        String?       @map("assigned_to_id")
+  createdById         String?       @map("created_by_id")
+  closedAt            DateTime?     @map("closed_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  meter             Meter @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  invoice           Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  reconciliationRun ReconciliationRun? @relation(fields: [reconciliationRunId], references: [id], onDelete: SetNull)
+  assignedTo        User? @relation("AnomalyAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy         User? @relation("AnomalyCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  events            AnomalyEvent[]
+
+  @@index([meterId, status])
+  @@index([assignedToId, status])
+  @@map("anomalies")
+}
+
+model AnomalyEvent {
+  id        String        @id @default(uuid())
+  anomalyId String        @map("anomaly_id")
+  eventType String        @map("event_type")
+  oldStatus AnomalyStatus? @map("old_status")
+  newStatus AnomalyStatus? @map("new_status")
+  comment   String?
+  actorId   String?       @map("actor_id")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  anomaly Anomaly @relation(fields: [anomalyId], references: [id], onDelete: Cascade)
+  actor   User?   @relation("AnomalyEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([anomalyId, createdAt])
+  @@map("anomaly_events")
+}
+
+model BillingAlert {
+  id                  String   @id @default(uuid())
+  meterId             String   @map("meter_id")
+  scheduleId          String   @map("schedule_id")
+  expectedPeriodStart DateTime @db.Date @map("expected_period_start")
+  expectedPeriodEnd   DateTime @db.Date @map("expected_period_end")
+  alertDate           DateTime @db.Date @map("alert_date")
+  status              String   @default("open")
+  resolvedAt          DateTime? @map("resolved_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  meter    Meter @relation(fields: [meterId], references: [id], onDelete: Restrict)
+  schedule MeterBillingSchedule @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+
+  @@unique([meterId, expectedPeriodStart, expectedPeriodEnd])
+  @@index([status, alertDate])
+  @@map("billing_alerts")
+}
+
+/*
+AJOUTS AUX MODÈLES EXISTANTS (relations inverses) :
+
+model User {
+  // Ajouter :
+  createdMeterSchedules MeterBillingSchedule[] @relation("MeterBillingScheduleCreator")
+  createdSanitationStatuses MeterSanitationStatusHistory[] @relation("SanitationStatusCreator")
+  assignedAnomalies Anomaly[] @relation("AnomalyAssignee")
+  createdAnomalies Anomaly[] @relation("AnomalyCreator")
+  anomalyEvents AnomalyEvent[] @relation("AnomalyEventActor")
+}
+
+model Meter {
+  // Ajouter :
+  billingSchedules MeterBillingSchedule[]
+  tariffGrids TariffGrid[]
+  reconciliationRuns ReconciliationRun[]
+  sanitationStatusHistory MeterSanitationStatusHistory[]
+  anomalies Anomaly[]
+  billingAlerts BillingAlert[]
+}
+
+model MeterCategory {
+  // Ajouter :
+  tariffGrids TariffGrid[]
+}
+
+model Tariff {
+  // Ajouter :
+  convertedGrid TariffGrid?
+}
+
+model Reading {
+  // Ajouter :
+  reconciliationStarts ReconciliationRun[] @relation("ReconciliationStartReading")
+  reconciliationEnds ReconciliationRun[] @relation("ReconciliationEndReading")
+}
+
+model Invoice {
+  // Ajouter les champs :
+  periodStart DateTime? @db.Date @map("period_start")
+  periodEnd DateTime? @db.Date @map("period_end")
+  readingMode InvoiceReadingMode? @map("reading_mode")
+  billedConsumptionM3 Decimal? @db.Decimal(12, 3) @map("billed_consumption_m3")
+  actualConsumptionM3 Decimal? @db.Decimal(12, 3) @map("actual_consumption_m3")
+  isProvisional Boolean? @map("is_provisional")
+
+  // Ajouter les relations :
+  tariffSnapshots InvoiceTariffSnapshot[]
+  reconciliationRunInvoices ReconciliationRunInvoice[]
+  anomalies Anomaly[]
+}
+*/
