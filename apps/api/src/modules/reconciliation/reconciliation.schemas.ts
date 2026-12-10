@@ -61,3 +61,12 @@ export const regularizeFindingSchema = z.object({
 export const claimFindingSchema = z.object({
   reason: z.string().trim().min(1).max(500),
 })
+
+export const createSonedeReconciliationRunSchema = z.object({
+  meterId: z.string().uuid(),
+  startReadingId: z.string().uuid(),
+  endReadingId: z.string().uuid(),
+}).refine((value) => value.startReadingId !== value.endReadingId, {
+  message: 'Les lectures de départ et d’arrivée doivent être différentes.',
+  path: ['endReadingId'],
+})

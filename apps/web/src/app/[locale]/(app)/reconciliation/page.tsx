@@ -1,10 +1,32 @@
 import { getTranslations } from 'next-intl/server'
 import { apiFetch } from '@/lib/api'
 import { getCurrentUser } from '@/lib/current-user'
-import type { Paginated } from '@/lib/types'
+import type { MeterRow, Paginated } from '@/lib/types'
 import { formatAmount } from '@mizan/shared'
 import { Link } from '@/i18n/navigation'
 import { ReconciliationFindingAction } from './reconciliation-status-action'
+import { CreateSonedeRunForm } from './create-sonede-run-form'
+
+interface ReconciliationRunRow {
+  id: string
+  meter: { id: string; code: string; sonedeNumber: string | null }
+  startReading: { readingDate: string }
+  endReading: { readingDate: string }
+  actualConsumptionM3: number | string
+  billedWaterAmount: number | string
+  theoreticalWaterAmount: number | string | null
+  differenceAmount: number | string | null
+  status: string
+  requiresManualReview: boolean
+  _count: { invoices: number }
+}
+
+interface RealReadingOption {
+  id: string
+  readingDate: string
+  currentIndex: string | null
+  source: string
+}
 
 interface ReconciliationFindingRow {
   id: string
@@ -30,7 +52,7 @@ export default async function ReconciliationPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ status?: string; q?: string }>
+  searchParams: Promise<{ status?: string; q?: string; meterId?: string }>
 }) {
   const { locale } = await params
   const filters = await searchParams
@@ -38,6 +60,7 @@ export default async function ReconciliationPage({
   const t = await getTranslations('reconciliation')
   const tCommon = await getTranslations('common')
   const user = await getCurrentUser()
+  const canCreateRun = user?.permissions.includes('reconciliation.update') ?? false
   const canUpdate = user?.permissions.includes('reconciliation.update') ?? false
   const canValidate = user?.permissions.includes('reconciliation.validate') ?? false
 
@@ -50,6 +73,15 @@ export default async function ReconciliationPage({
     `/reconciliation?${query}`,
   ).catch(() => null)
   const rows = findings?.data ?? []
+  const [runs, metersData, readingsData] = await Promise.all([
+    apiFetch<ReconciliationRunRow[]>('/reconciliation/runs').catch(() => null),
+    canCreateRun ? apiFetch<Paginated<MeterRow>>('/meters?pageSize=100').catch(() => null) : Promise.resolve(null),
+    canCreateRun && filters.meterId
+      ? apiFetch<Paginated<RealReadingOption>>(`/readings?meterId=${encodeURIComponent(filters.meterId)}&pageSize=100`).catch(() => null)
+      : Promise.resolve(null),
+  ])
+  const meters = metersData?.data ?? []
+  const realReadings = (readingsData?.data ?? []).filter((reading) => reading.source !== 'estimated' && reading.currentIndex !== null)
 
   return (
     <div className="space-y-5">
@@ -60,6 +92,73 @@ export default async function ReconciliationPage({
         </div>
       </div>
 
+
+
+      {canCreateRun && (
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900">{t('createRunTitle')}</h3>
+            <p className="mt-1 text-sm text-slate-500">{t('createRunSubtitle')}</p>
+          </div>
+          <form method="get" className="card flex flex-wrap items-end gap-3 p-4">
+            <label className="label min-w-64 flex-1">
+              {t('meter')}
+              <select name="meterId" defaultValue={filters.meterId ?? ''} className="input mt-1">
+                <option value="">{t('selectMeter')}</option>
+                {meters.map((meter) => <option key={meter.id} value={meter.id}>{meter.code}</option>)}
+              </select>
+            </label>
+            <button type="submit" className="btn-ghost">{t('loadReadings')}</button>
+          </form>
+          {filters.meterId && (
+            meters.some((meter) => meter.id === filters.meterId) ? (
+              <CreateSonedeRunForm locale={locale} meterId={filters.meterId} readings={realReadings} />
+            ) : (
+              <div className="card p-4 text-sm text-rose-600">{t('meterNotFound')}</div>
+            )
+          )}
+        </section>
+      )}
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">{t('sonedeRunsTitle')}</h3>
+          <p className="mt-1 text-sm text-slate-500">{t('sonedeRunsSubtitle')}</p>
+        </div>
+        {!runs ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('unavailable')}</div>
+        ) : runs.length === 0 ? (
+          <div className="card py-8 text-center text-sm text-slate-500">{t('noSonedeRuns')}</div>
+        ) : (
+          <div className="card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead><tr>
+                  <th className="th">{t('meter')}</th>
+                  <th className="th">{t('startReading')}</th>
+                  <th className="th">{t('endReading')}</th>
+                  <th className="th text-end">{t('actual')}</th>
+                  <th className="th text-end">{t('billedWater')}</th>
+                  <th className="th text-end">{t('theoreticalWater')}</th>
+                  <th className="th text-end">{t('difference')}</th>
+                  <th className="th">{t('status')}</th>
+                </tr></thead>
+                <tbody>{runs.map((run) => (
+                  <tr key={run.id} className="hover:bg-slate-50/60">
+                    <td className="td font-medium text-slate-900"><Link href={`/${locale}/reconciliation/runs/${run.id}`} className="text-blue-700 hover:underline">{run.meter.code}</Link></td>
+                    <td className="td text-xs text-slate-600">{new Date(run.startReading.readingDate).toLocaleDateString(l)}</td>
+                    <td className="td text-xs text-slate-600">{new Date(run.endReading.readingDate).toLocaleDateString(l)}</td>
+                    <td className="td text-end">{Number(run.actualConsumptionM3).toFixed(3)}</td>
+                    <td className="td text-end">{formatAmount(Number(run.billedWaterAmount), l)}</td>
+                    <td className="td text-end">{run.theoreticalWaterAmount === null ? '—' : formatAmount(Number(run.theoreticalWaterAmount), l)}</td>
+                    <td className="td text-end">{run.differenceAmount === null ? '—' : formatAmount(Number(run.differenceAmount), l)}</td>
+                    <td className="td"><span className={run.requiresManualReview ? 'text-amber-700' : 'text-emerald-700'}>{run.requiresManualReview ? t('status_manual_review') : t('status_calculated')}</span></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
       {!findings ? (
         <div className="card py-12 text-center text-sm text-slate-500">{t('unavailable')}</div>
       ) : rows.length === 0 ? (
