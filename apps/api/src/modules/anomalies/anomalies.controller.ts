@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Get, Param, Post, Query } from '@nestjs/common'
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'
 import { z } from 'zod'
 import { CurrentUser } from '../../common/decorators/current-user.decorator'
@@ -52,7 +52,7 @@ export class AnomaliesController {
     @Body(new ZodPipe(transitionAnomalySchema)) body: z.infer<typeof transitionAnomalySchema>,
     @CurrentUser() actor: RequestUser,
   ) {
-    if (body.status !== 'closed') return this.anomalies.rejectTransition(id, body, actor)
+    if (body.status !== 'closed') throw new BadRequestException({ code: 'INVALID_ANOMALY_DECISION', message: 'Le statut attendu est closed.' })
     return this.anomalies.transition(id, body, actor)
   }
 
@@ -63,6 +63,7 @@ export class AnomaliesController {
     @Body(new ZodPipe(transitionAnomalySchema)) body: z.infer<typeof transitionAnomalySchema>,
     @CurrentUser() actor: RequestUser,
   ) {
+    if (body.status !== 'rejected') throw new BadRequestException({ code: 'INVALID_ANOMALY_DECISION', message: 'Le statut attendu est rejected.' })
     return this.anomalies.transition(id, body, actor)
   }
 }
