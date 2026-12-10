@@ -60,3 +60,21 @@ export const listSanitationRulesSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 })
+
+
+export const meterSanitationStatusSchema = z.object({
+  status: z.enum(['applicable', 'exempt', 'to_verify']),
+  effectiveFrom: z.coerce.date(),
+  reason: z.string().trim().max(500).optional().nullable(),
+})
+
+export const listSanitationChecksSchema = z.object({
+  meterId: z.string().uuid().optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+}).refine((value) => !value.from || !value.to || value.from <= value.to, {
+  message: 'La date de début doit précéder ou égaler la date de fin.',
+  path: ['to'],
+})
