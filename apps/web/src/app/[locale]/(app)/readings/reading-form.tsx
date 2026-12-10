@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { MeterRow } from '@/lib/types'
 import { createReadingAction } from './actions'
@@ -23,6 +23,7 @@ export function ReadingForm({
 }) {
   const t = useTranslations('readings')
   const common = useTranslations('common')
+  const [source, setSource] = useState('field')
   const action = createReadingAction.bind(null, locale)
   const [state, formAction, pending] = useActionState(action, {} as { error?: string })
   const errorKey: Record<string, string> = {
@@ -68,20 +69,29 @@ export function ReadingForm({
       </label>
       <label className="label">
         {t('source')}
-        <select name="source" required className="input mt-1" defaultValue="field">
+        <select name="source" required className="input mt-1" value={source} onChange={(event) => setSource(event.target.value)}>
           <option value="field">{t('source_field')}</option>
           <option value="estimated">{t('source_estimated')}</option>
           <option value="import">{t('source_import')}</option>
         </select>
       </label>
-      <label className="label">
-        {t('previousIndex')}
-        <input name="previousIndex" type="number" min="0" step="0.001" required className="input mt-1" />
-      </label>
-      <label className="label">
-        {t('currentIndex')}
-        <input name="currentIndex" type="number" min="0" step="0.001" required className="input mt-1" />
-      </label>
+      {source === 'estimated' ? (
+        <label className="label sm:col-span-2">
+          {t('quantity')}
+          <input name="quantity" type="number" min="0" step="0.001" required className="input mt-1" />
+        </label>
+      ) : (
+        <>
+          <label className="label">
+            {t('previousIndex')}
+            <input name="previousIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+          <label className="label">
+            {t('currentIndex')}
+            <input name="currentIndex" type="number" min="0" step="0.001" required className="input mt-1" />
+          </label>
+        </>
+      )}
       <label className="label sm:col-span-2">
         {t('notes')}
         <textarea name="notes" rows={3} maxLength={2000} className="input mt-1" />
