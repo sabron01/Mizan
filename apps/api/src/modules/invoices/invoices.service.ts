@@ -167,6 +167,16 @@ export class InvoicesService {
       }
       lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
     }
+    if (input.periodId && input.readingMode === 'no_new_index') {
+      const period = await this.prisma.billingPeriod.findUnique({
+        where: { id: input.periodId },
+        include: { exercise: { select: { status: true } } },
+      })
+      if (!period) throw new NotFoundException({ code: 'PERIOD_NOT_FOUND', message: 'Période introuvable.' })
+      if (period.status !== 'open' || period.exercise.status !== 'open') {
+        throw new ConflictException({ code: 'PERIOD_CLOSED', message: 'Une facture ne peut être créée que dans une période et un exercice ouverts.' })
+      }
+    }
     if (input.periodId && input.readingMode !== 'no_new_index') {
       const period = await this.prisma.billingPeriod.findUnique({
         where: { id: input.periodId },
