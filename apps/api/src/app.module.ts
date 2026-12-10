@@ -21,6 +21,7 @@ import { MeterBillingSchedulesModule } from './modules/meter-billing-schedules/m
 import { ReadingsModule } from './modules/readings/readings.module'
 import { InvoicesModule } from './modules/invoices/invoices.module'
 import { SanitationModule } from './modules/sanitation/sanitation.module'
+import { AnomaliesModule } from './modules/anomalies/anomalies.module'
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module'
 import { CorrespondencesModule } from './modules/correspondences/correspondences.module'
 import { ReportsModule } from './modules/reports/reports.module'
@@ -54,6 +55,7 @@ import { BackupsModule } from './modules/backups/backups.module'
     ReadingsModule,
     InvoicesModule,
     SanitationModule,
+    AnomaliesModule,
     ReconciliationModule,
     CorrespondencesModule,
     ReportsModule,
