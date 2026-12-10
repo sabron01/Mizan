@@ -7,6 +7,61 @@ const makePrisma = () => ({
   billingPeriod: { findUnique: jest.fn() },
   reading: { findFirst: jest.fn(), create: jest.fn() },
   auditLog: { create: jest.fn() },
+  it('stores an estimated quantity without inventing real indexes', async () => {
+    jest.mocked(prisma.reading.findFirst).mockResolvedValue(null)
+    jest.mocked(prisma.reading.create).mockResolvedValue({
+      id: 'reading-estimated',
+      meterId: 'meter-1',
+      previousIndex: null,
+      currentIndex: null,
+      quantity: 4.25,
+      source: 'estimated',
+    } as any)
+    jest.mocked(prisma.auditLog.create).mockResolvedValue({} as any)
+
+    await service.create({
+      ...input,
+      periodId: null,
+      source: 'estimated',
+      previousIndex: null,
+      currentIndex: null,
+      quantity: 4.25,
+    } as any, 'user-1')
+
+    expect(prisma.reading.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        previousIndex: null,
+        currentIndex: null,
+        quantity: 4.25,
+        source: 'estimated',
+      }),
+    }))
+  })
+
+  it('rejects estimated readings without a quantity', async () => {
+    await expect(service.create({
+      ...input,
+      periodId: null,
+      source: 'estimated',
+      previousIndex: null,
+      currentIndex: null,
+      quantity: null,
+    } as any, 'user-1')).rejects.toMatchObject({
+      response: { code: 'ESTIMATED_QUANTITY_REQUIRED' },
+    })
+  })
+
+  it('rejects real readings without both indexes', async () => {
+    await expect(service.create({
+      ...input,
+      periodId: null,
+      previousIndex: null,
+      currentIndex: null,
+    } as any, 'user-1')).rejects.toMatchObject({
+      response: { code: 'REAL_INDEX_REQUIRED' },
+    })
+  })
+
 })
 
 describe('ReadingsService period validation', () => {
