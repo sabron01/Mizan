@@ -141,7 +141,7 @@ export class MeterBillingSchedulesService {
         startMonth: schedule.startMonth,
         cycleMonths: schedule.cycleMonths,
         from: schedule.effectiveFrom,
-        count: 60,
+        count: Math.min(1200, Math.max(1, Math.ceil(((now.getUTCFullYear() - schedule.effectiveFrom.getUTCFullYear()) * 12 + now.getUTCMonth() - schedule.effectiveFrom.getUTCMonth()) / schedule.cycleMonths) + 2)),
       })
       for (const cycle of cycles) {
         if (schedule.effectiveTo && cycle.start >= schedule.effectiveTo) break
