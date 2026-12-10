@@ -180,6 +180,9 @@ export class InvoicesService {
     } else {
       sanitationNeedsManualReview = true
     }
+    // A no-new-index invoice has no known quantity to calculate a per-m³ sanitation charge.
+    if (input.readingMode === 'no_new_index') sanitationNeedsManualReview = true
+
     if (input.readingMode === 'estimated_index') {
       if (input.billedConsumptionM3 == null) {
         throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
