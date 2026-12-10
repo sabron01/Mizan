@@ -19,7 +19,7 @@ type TransitionInput = z.infer<typeof transitionAnomalySchema>
 
 const anomalyInclude = {
   meter: { select: { id: true, code: true, sonedeNumber: true } },
-  invoice: { select: { id: true, invoiceNumber: true, periodStart: true, periodEnd: true } },
+  invoice: { select: { id: true, number: true, periodStart: true, periodEnd: true } },
   assignedTo: { select: { id: true, firstName: true, lastName: true, email: true } },
   createdBy: { select: { id: true, firstName: true, lastName: true, email: true } },
   events: {
