@@ -22,6 +22,18 @@
 
 La présence de frais est établie par un montant d'assainissement strictement positif sur la facture ou ses lignes d'assainissement. Le montant facturé est affiché à titre informatif et n'est pas comparé à un montant théorique.
 
+## Création des nouvelles factures
+
+Lorsqu'une facture est créée avec un tarif :
+
+- `applicable` sur toute la période : génération des frais selon le taux d'assainissement du tarif.
+- `exempt` sur toute la période : aucune ligne d'assainissement n'est générée.
+- `to_verify`, historique absent/incomplet, période manquante ou changement de statut pendant la période : aucun frais automatique ; une éventuelle ligne d'assainissement fournie manuellement est conservée et la facture est créée au statut `to_verify`.
+- Les redevances fixes et les lignes d'eau continuent d'être calculées selon leurs règles existantes.
+- Le contrôle ne déduit jamais le statut de `MeterCategory.sanitationExempt`.
+
+L'ancienne alerte automatique fondée uniquement sur l'exonération de la catégorie est retirée de la création de facture. Les contrôles reposent désormais sur le statut individuel et son historique.
+
 ## API ajoutée
 
 - `GET /sanitation/meters/:meterId/status-history` — historique et statut effectif à la date courante.
