@@ -79,6 +79,7 @@ export function ReadingForm({
         <label className="label sm:col-span-2">
           {t('quantity')}
           <input name="quantity" type="number" min="0" step="0.001" required className="input mt-1" />
+          <p className="mt-1 text-xs text-slate-500">{t('estimatedQuantityHint')}</p>
         </label>
       ) : (
         <>
