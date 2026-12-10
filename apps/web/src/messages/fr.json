@@ -308,7 +308,7 @@
     "title": "Calendriers individuels SONEDE", "subtitle": "Calendrier et historique de facturation propres à chaque compteur.",
     "meter": "Compteur", "show": "Afficher", "selectedMeter": "Compteur sélectionné", "history": "Historique des calendriers",
     "startMonth": "Mois de départ", "cycle": "Durée du cycle", "months": "mois", "effectiveFrom": "Début d'effet",
-    "effectiveTo": "Fin d'effet", "current": "En vigueur", "reason": "Motif", "empty": "Aucun calendrier défini pour ce compteur.",
+    "effectiveTo": "Dernier jour d’effet", "current": "En vigueur", "scheduled": "Programmé", "reason": "Motif", "empty": "Aucun calendrier défini pour ce compteur.",
     "noMeters": "Aucun compteur disponible.", "unavailable": "Les calendriers ne sont pas disponibles.", "alerts": "Alertes de factures manquantes", "preview": "Prochains cycles prévisionnels", "reasonPlaceholder": "Motif du changement", "changeNote": "Pour un compteur déjà configuré, le changement prendra effet au prochain cycle complet ; le mois de départ sera calculé automatiquement.", "saveSchedule": "Enregistrer le calendrier", "saving": "Enregistrement…", "saved": "Calendrier enregistré.", "saveError": "Enregistrement impossible. Vérifiez les informations.", "pendingScheduleError": "Un calendrier futur est déjà programmé.", "noAlerts": "Aucune alerte pour ce compteur.", "periodStart": "Début de période", "periodEnd": "Fin de période (incluse)", "alertDate": "Alerte depuis le", "alertStatus": "État de l’alerte"
   },
   "billing-periods": {

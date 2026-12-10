@@ -92,7 +92,7 @@ export default async function MeterBillingSchedulesPage({
                       <td className="td capitalize">{monthName(schedule.startMonth, locale)}</td>
                       <td className="td">{schedule.cycleMonths} {t('months')}</td>
                       <td className="td">{new Date(schedule.effectiveFrom).toLocaleDateString(locale === 'ar' ? 'ar-TN' : 'fr-FR')}</td>
-                      <td className="td">{schedule.effectiveTo ? new Date(schedule.effectiveTo).toLocaleDateString(locale === 'ar' ? 'ar-TN' : 'fr-FR') : t('current')}</td>
+                      <td className="td">{schedule.effectiveTo ? new Date(new Date(schedule.effectiveTo).getTime() - 86400000).toLocaleDateString(locale === 'ar' ? 'ar-TN' : 'fr-FR') : (new Date(schedule.effectiveFrom) > new Date() ? t('scheduled') : t('current'))}</td>
                       <td className="td">{schedule.reason || '—'}</td>
                     </tr>
                   ))}</tbody>
