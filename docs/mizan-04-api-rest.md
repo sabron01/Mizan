@@ -625,3 +625,57 @@ Puis `GET /reports/jobs/job_123` → `{ "status": "completed", "documentId": "uu
 - Les schémas Zod partagés servent de source de vérité pour les types front/back.
 - Un test CI vérifie que le contrat OpenAPI est à jour.
 - Les breaking changes imposent une nouvelle version (`/api/v2`).
+
+---
+
+## 8. Contrats API complémentaires — SONEDE v1.0 (cible)
+
+> Les routes ci-dessous constituent le contrat fonctionnel cible à implémenter et valider. Leur présence dans cette documentation ne signifie pas qu'elles existent déjà dans l'API actuelle. Les noms et DTO définitifs devront rester cohérents avec les conventions du contrôleur NestJS existant.
+
+### 8.1 Calendriers de facturation
+
+- `GET /meters/:meterId/billing-schedule` : calendrier actif et historique.
+- `POST /meters/:meterId/billing-schedules` : créer une nouvelle version avec `startMonth`, `cycleMonths`, `effectiveFrom`.
+- `GET /meters/:meterId/expected-invoices` : périodes attendues et état de réception.
+- Une modification crée une nouvelle version datée ; elle ne réécrit pas les périodes passées.
+
+### 8.2 Factures SONEDE
+
+- Étendre la création/édition de facture avec `periodStartDate`, `periodEndDate`, `readingType`, `billedConsumptionM3` nullable, `actualConsumptionM3` nullable et `isProvisional`.
+- `readingType` accepte `real`, `estimated`, `no_new_index`.
+- Une quantité absente est transmise comme `null`, jamais comme zéro par défaut.
+- Conserver séparément les montants de lignes ; le rapprochement utilise exclusivement la ligne ou le montant de type `water`.
+
+### 8.3 Tarification
+
+- `GET /tariff-grids` : filtrage par catégorie, compteur et date d'effet.
+- `POST /tariff-grids` : création d'une grille et de ses paliers.
+- `PATCH /tariff-grids/:id` : modification contrôlée ; une version utilisée historiquement ne doit pas être réécrite au détriment des calculs passés.
+- Sélection : grille compteur, sinon catégorie. Si aucune grille n'est applicable, retourner un résultat de calcul non automatique et une anomalie explicite.
+- Le résultat expose le palier sélectionné, le prix unitaire, la quantité totale et le montant d'eau calculé selon la règle non marginale.
+
+### 8.4 Assainissement
+
+- `GET /meters/:meterId/sanitation-status?at=YYYY-MM-DD` : statut applicable à la date.
+- `POST /meters/:meterId/sanitation-status-history` : nouveau statut et date d'effet.
+- Si le statut change au cours d'une période de facture, l'API signale un contrôle manuel ; aucune proratisation n'est calculée.
+
+### 8.5 Rapprochement
+
+- `POST /meters/:meterId/reconciliations` : déclencher ou recalculer le rapprochement à partir d'une nouvelle lecture réelle.
+- `GET /meters/:meterId/reconciliations` : historique des séquences et résultats.
+- Le détail d'un rapprochement expose les lectures de début/fin, toutes les factures incluses (clôture comprise), la consommation réelle cumulée, les quantités provisoires, le montant d'eau facturé, le montant théorique et l'écart.
+- Si une quantité provisoire est inconnue ou si un tarif change sans index intermédiaire, retourner un statut de vérification manuelle et ne pas inventer de répartition.
+
+### 8.6 Anomalies et alertes
+
+- `GET /anomalies` : filtres compteur, facture, type, statut, période.
+- `GET /anomalies/:id` : détail et historique.
+- `POST /anomalies/:id/events` : commentaire, justification, demande de validation ou décision du responsable.
+- Transitions autorisées : `new` → `in_progress` → `pending_validation` → `closed` ou `rejected`. Après rejet, retour au traitement par l'agent.
+- Seul un responsable habilité peut clôturer ; toute action est auditée.
+
+### 8.7 Alertes de facture manquante
+
+Le calcul des échéances attendues utilise le calendrier individuel du compteur et un délai configurable (30 jours par défaut). Les alertes doivent être idempotentes : un même compteur et une même période attendue ne produisent pas plusieurs alertes actives identiques.
+
