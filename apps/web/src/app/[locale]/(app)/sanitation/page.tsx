@@ -137,7 +137,7 @@ export default async function SanitationPage({
                   {checkRows.map((check) => (
                     <tr key={check.invoice.id}>
                       <td className="td font-medium">{check.invoice.number}</td>
-                      <td className="td">{check.meter.code}</td>
+                      <td className="td"><Link href={`/${locale}/sanitation/meters/${check.meter.id}`} className="text-sky-700 hover:underline">{check.meter.code}</Link></td>
                       <td className="td text-xs">{check.invoice.periodStart && check.invoice.periodEnd
                         ? `${formatDate(check.invoice.periodStart, l)} – ${formatDate(check.invoice.periodEnd, l)}`
                         : '—'}</td>
