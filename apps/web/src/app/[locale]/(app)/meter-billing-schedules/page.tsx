@@ -8,6 +8,7 @@ type Schedule = {
   id: string; startMonth: number; cycleMonths: number; effectiveFrom: string
   effectiveTo: string | null; reason: string | null; createdAt: string
 }
+type CyclePreview = { start: string; endExclusive: string; displayedEnd: string }
 type BillingAlert = {
   id: string; expectedPeriodStart: string; expectedPeriodEnd: string; alertDate: string; status: string
 }
@@ -32,6 +33,7 @@ export default async function MeterBillingSchedulesPage({
   const selected = meters?.data.find((meter) => meter.id === filters.meterId) ?? meters?.data[0]
   let result: MeterSchedules | null = null
   let alerts: BillingAlert[] = []
+  let preview: CyclePreview[] = []
   if (selected) {
     const responses = await Promise.all([
       apiFetch<MeterSchedules>(`/meters/${selected.id}/billing-schedules`).catch(() => null),
@@ -39,6 +41,16 @@ export default async function MeterBillingSchedulesPage({
     ])
     result = responses[0]
     alerts = responses[1]
+    const latest = result?.data[0]
+    if (latest) {
+      const query = new URLSearchParams({
+        startMonth: String(latest.startMonth),
+        cycleMonths: String(latest.cycleMonths),
+        from: latest.effectiveFrom,
+        count: '6',
+      })
+      preview = await apiFetch<CyclePreview[]>(`/meters/${selected.id}/billing-schedules/preview?${query}`).catch(() => [])
+    }
   }
 
   return (
@@ -88,6 +100,16 @@ export default async function MeterBillingSchedulesPage({
               </div>
             )}
           </section>
+          {preview.length > 0 && <section className="card overflow-hidden">
+            <div className="border-b border-slate-100 px-4 py-3 font-semibold">{t('preview')}</div>
+            <div className="overflow-x-auto"><table className="w-full text-sm">
+              <thead><tr><th className="th">{t('periodStart')}</th><th className="th">{t('periodEnd')}</th></tr></thead>
+              <tbody>{preview.map((cycle) => <tr key={cycle.start}>
+                <td className="td">{new Date(cycle.start).toLocaleDateString(locale)}</td>
+                <td className="td">{new Date(cycle.displayedEnd).toLocaleDateString(locale)}</td>
+              </tr>)}</tbody>
+            </table></div>
+          </section>}
           <section className="card overflow-hidden">
             <div className="border-b border-slate-100 px-4 py-3 font-semibold">{t('alerts')}</div>
             {alerts.length === 0 ? <p className="p-5 text-sm text-slate-500">{t('noAlerts')}</p> : (
