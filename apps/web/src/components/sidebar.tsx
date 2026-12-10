@@ -37,6 +37,7 @@ const SECTIONS: NavSection[] = [
       { href: '/meter-billing-schedules', labelKey: 'meterSchedules', icon: 'clock', permission: 'meters.read' },
       { href: '/invoices', labelKey: 'invoices', icon: 'invoice', permission: 'invoices.read' },
       { href: '/sanitation', labelKey: 'sanitation', icon: 'alert', permission: 'sanitation.read' },
+      { href: '/anomalies', labelKey: 'anomalies', icon: 'alert', permission: 'anomalies.read' },
       {
         href: '/reconciliation',
         labelKey: 'reconciliation',
