@@ -373,7 +373,10 @@
     "filterPeriod": "الفترة",
     "filterApply": "تصفية",
     "filterReset": "إعادة ضبط",
-    "createInvoice": "فاتورة"
+    "createInvoice": "فاتورة",
+    "estimatedQuantityHint": "أدخل الكمية التقديرية دون إدخال مؤشر حقيقي.",
+    "estimatedQuantityRequired": "الكمية التقديرية إجبارية.",
+    "realIndexRequired": "يجب إدخال المؤشرين الحقيقيين."
   },
   "invoices": {
     "title": "الفواتير",
@@ -447,7 +450,29 @@
     "noPayments": "لا توجد دفعات مسجلة.",
     "statusHistory": "سجل الحالات",
     "sheetSubtitle": "بلدية تطاوين",
-    "sheetTitle": "فاتورة"
+    "sheetTitle": "فاتورة",
+    "readingMode": "طريقة فوترة الشركة الوطنية لاستغلال وتوزيع المياه",
+    "actualIndexMode": "مؤشر حقيقي",
+    "estimatedIndexMode": "مؤشر تقديري",
+    "noNewIndexMode": "دون مؤشر جديد",
+    "previousRealIndex": "المؤشر السابق",
+    "currentRealIndex": "المؤشر الحقيقي الجديد",
+    "sonedePeriodStart": "بداية فترة الشركة",
+    "sonedePeriodEnd": "نهاية فترة الشركة",
+    "sonedeWaterAmount": "مبلغ استهلاك الماء (د.ت)",
+    "invoices": {
+      "billedQuantity": "الكمية المفوترة حسب الشركة",
+      "actualQuantity": "الكمية الحقيقية بعد التسوية",
+      "provisional": "فاتورة مؤقتة",
+      "periodStart": "بداية الفترة",
+      "periodEnd": "نهاية الفترة"
+    },
+    "realIndexRequired": "يجب إدخال مؤشرين حقيقيين ومتناسقين.",
+    "billedQuantityMismatch": "يجب أن تطابق الكمية المفوترة الفرق بين المؤشرين.",
+    "estimatedQuantityRequired": "الكمية التقديرية إجبارية.",
+    "waterAmountRequired": "مبلغ استهلاك الماء من الشركة إجباري عند عدم وجود مؤشر جديد.",
+    "invoicePeriodRequired": "تاريخا فترة الفوترة إجباريان.",
+    "invalidInvoicePeriod": "يجب أن يكون تاريخ النهاية بعد تاريخ البداية."
   },
   "sanitation": {
     "title": "التطهير",

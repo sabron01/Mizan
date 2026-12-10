@@ -373,7 +373,10 @@
     "filterPeriod": "Période",
     "filterApply": "Filtrer",
     "filterReset": "Réinitialiser",
-    "createInvoice": "Facturer"
+    "createInvoice": "Facturer",
+    "estimatedQuantityHint": "Saisissez la quantité estimée sans renseigner d’index réel.",
+    "estimatedQuantityRequired": "La quantité estimée est obligatoire.",
+    "realIndexRequired": "Les deux index réels sont obligatoires."
   },
   "invoices": {
     "title": "Factures",
@@ -447,7 +450,29 @@
     "noPayments": "Aucun paiement enregistré.",
     "statusHistory": "Historique des statuts",
     "sheetSubtitle": "Municipalité de Tataouine",
-    "sheetTitle": "Facture"
+    "sheetTitle": "Facture",
+    "readingMode": "Mode de facturation SONEDE",
+    "actualIndexMode": "Index réel",
+    "estimatedIndexMode": "Index estimé",
+    "noNewIndexMode": "Sans nouvel index",
+    "previousRealIndex": "Index précédent",
+    "currentRealIndex": "Nouvel index réel",
+    "sonedePeriodStart": "Début de période SONEDE",
+    "sonedePeriodEnd": "Fin de période SONEDE",
+    "sonedeWaterAmount": "Montant eau SONEDE (DT)",
+    "invoices": {
+      "billedQuantity": "Quantité facturée SONEDE",
+      "actualQuantity": "Quantité réelle régularisée",
+      "provisional": "Facture provisoire",
+      "periodStart": "Début de période",
+      "periodEnd": "Fin de période"
+    },
+    "realIndexRequired": "Les deux index réels sont obligatoires et cohérents.",
+    "billedQuantityMismatch": "La quantité facturée doit correspondre à la différence des index.",
+    "estimatedQuantityRequired": "La quantité estimée est obligatoire.",
+    "waterAmountRequired": "Le montant d’eau SONEDE est obligatoire sans nouvel index.",
+    "invoicePeriodRequired": "Les dates de la période SONEDE sont obligatoires.",
+    "invalidInvoicePeriod": "La fin de période doit être postérieure au début."
   },
   "sanitation": {
     "title": "Assainissement",

@@ -488,7 +488,7 @@ model InvoiceLine {
   type      String
   labelFr   String  @map("label_fr")
   labelAr   String? @map("label_ar")
-  quantity  Decimal @default(0) @db.Decimal(12, 3)
+  quantity  Decimal? @default(0) @db.Decimal(12, 3)
   unitPrice Decimal @default(0) @db.Decimal(12, 3) @map("unit_price")
   amount    Decimal @default(0) @db.Decimal(12, 3)
   position  Int     @default(0)
