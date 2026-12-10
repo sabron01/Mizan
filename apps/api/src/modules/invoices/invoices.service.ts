@@ -164,7 +164,7 @@ export class InvoicesService {
       if (input.billedConsumptionM3 == null) {
         throw new BadRequestException({ code: 'ESTIMATED_QUANTITY_REQUIRED', message: 'La quantité estimée est obligatoire.' })
       }
-      lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: input.billedConsumptionM3 } : line)
+      lines = lines.map((line) => line.type === 'water' ? { ...line, quantity: input.billedConsumptionM3 ?? null } : line)
     }
     if (input.readingMode === 'actual_index') {
       if (input.previousIndex == null || input.currentIndex == null || input.previousIndex < 0 || input.currentIndex < 0 || input.currentIndex < input.previousIndex) {
@@ -174,7 +174,7 @@ export class InvoicesService {
       if (input.billedConsumptionM3 != null && Math.abs(input.billedConsumptionM3 - indexedQuantity) > 0.001) {
         throw new BadRequestException({ code: 'BILLED_QUANTITY_MISMATCH', message: 'La quantité facturée doit correspondre à la différence entre les index réels.' })
       }
-      lines = input.lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
+      lines = lines.map((line) => line.type === 'water' ? { ...line, quantity: indexedQuantity } : line)
     }
     if (input.periodId && input.readingMode === 'no_new_index') {
       const period = await this.prisma.billingPeriod.findUnique({
