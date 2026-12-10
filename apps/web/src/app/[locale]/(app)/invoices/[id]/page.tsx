@@ -14,6 +14,12 @@ interface InvoiceDetail {
   periodId: string | null
   invoiceDate: string
   dueDate: string | null
+  periodStart: string | null
+  periodEnd: string | null
+  readingMode: 'actual_index' | 'estimated_index' | 'no_new_index' | null
+  billedConsumptionM3: number | null
+  actualConsumptionM3: number | null
+  isProvisional: boolean | null
   paymentDate: string | null
   validatedAt: string | null
   quantityM3: number
@@ -42,7 +48,7 @@ interface InvoiceDetail {
     type: string
     labelFr: string
     labelAr: string | null
-    quantity: number
+    quantity: number | null
     unitPrice: number
     amount: number
     position: number
@@ -127,6 +133,20 @@ export default async function InvoiceDetailPage({
                 : invoice.period.labelFr}
             </p>
           )}
+          {invoice.readingMode && (
+            <p className="mt-2 text-xs text-slate-500">{t('readingMode')}: {t(
+              invoice.readingMode === 'actual_index' ? 'actualIndexMode'
+                : invoice.readingMode === 'estimated_index' ? 'estimatedIndexMode' : 'noNewIndexMode'
+            )}</p>
+          )}
+          {invoice.periodStart && invoice.periodEnd && (
+            <p className="mt-1 text-xs text-slate-500">
+              {formatDate(invoice.periodStart, l)} – {formatDate(invoice.periodEnd, l)}
+            </p>
+          )}
+          {invoice.isProvisional && (
+            <p className="mt-1 text-xs font-medium text-amber-700">{t('provisional')}</p>
+          )}
         </div>
         <div className="card p-5">
           <h3 className="mb-2 text-sm font-semibold text-slate-800">{t('invoiceDate')}</h3>
@@ -184,10 +204,17 @@ export default async function InvoiceDetailPage({
           </p>
         </div>
         <div className="card p-5">
-          <p className="text-xs text-slate-500 uppercase">{t('quantity')}</p>
+          <p className="text-xs text-slate-500 uppercase">{invoice.readingMode ? t('billedQuantity') : t('quantity')}</p>
           <p className="text-lg font-semibold">
-            {Number(invoice.quantityM3).toFixed(3)} m³
+            {invoice.readingMode && invoice.billedConsumptionM3 == null
+              ? '—'
+              : Number(invoice.readingMode ? invoice.billedConsumptionM3 : invoice.quantityM3).toFixed(3) + ' m³'}
           </p>
+          {invoice.actualConsumptionM3 != null && (
+            <p className="mt-1 text-xs text-slate-500">
+              {t('actualQuantity')}: {Number(invoice.actualConsumptionM3).toFixed(3)} m³
+            </p>
+          )}
         </div>
       </div>
 
@@ -224,7 +251,7 @@ export default async function InvoiceDetailPage({
                   <td className="td text-slate-800">{line.labelFr}</td>
                   <td className="td text-xs text-slate-600">{line.labelAr ?? '—'}</td>
                   <td className="td text-end text-slate-600">
-                    {Number(line.quantity).toFixed(3)}
+                    {line.quantity == null ? '—' : Number(line.quantity).toFixed(3)}
                   </td>
                   <td className="td text-end text-slate-600">
                     {formatAmount(Number(line.unitPrice), l)}
