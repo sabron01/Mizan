@@ -48,7 +48,6 @@ export default async function SanitationPage({
   const filters = await searchParams
   const l = locale as 'fr' | 'ar'
   const t = await getTranslations('sanitation')
-  const tCommon = await getTranslations('common')
   const user = await getCurrentUser()
   const canUpdate = user?.permissions.includes('sanitation.update') ?? false
 
