@@ -6,7 +6,7 @@ const decimal = () =>
     z.number().nullable().optional(),
   )
 
-export const readingSchema = z.object({
+const readingBaseSchema = z.object({
   meterId: z.string().uuid(),
   periodId: z.string().uuid().optional().nullable(),
   readingDate: z.coerce.date(),
@@ -16,7 +16,9 @@ export const readingSchema = z.object({
   source: z.enum(['field', 'estimated', 'import']).default('field'),
   agentId: z.string().uuid().optional().nullable(),
   notes: z.string().trim().max(2000).optional().nullable(),
-}).superRefine((value, ctx) => {
+})
+
+export const readingSchema = readingBaseSchema.superRefine((value, ctx) => {
   if (value.source === 'estimated') {
     if (value.quantity === undefined || value.quantity === null || value.quantity < 0) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['quantity'], message: 'ESTIMATED_QUANTITY_REQUIRED' })
@@ -37,7 +39,7 @@ export const readingSchema = z.object({
   }
 })
 
-export const updateReadingSchema = readingSchema.partial().refine((value) => Object.keys(value).length > 0)
+export const updateReadingSchema = readingBaseSchema.partial().refine((value) => Object.keys(value).length > 0)
 
 export const listReadingsSchema = z.object({
   meterId: z.string().uuid().optional(),
