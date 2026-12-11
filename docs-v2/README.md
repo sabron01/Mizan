@@ -39,7 +39,8 @@ Ce dossier constitue la nouvelle référence documentaire de Mizan V2. Il est vo
 ## Documents de cette première rédaction
 
 - [Vision et périmètre](./00-project-overview/01-vision-and-scope.md)
-- [Socle fonctionnel initial](./01-functional-specifications/01-functional-baseline.md)
+- [Socle fonctionnel consolidé](./01-functional-specifications/01-functional-baseline.md)
+- [Revue de cohérence et statut documentaire](./00-project-overview/02-design-review-and-status.md)
 - [Registre des décisions](./10-requirements-traceability/decision-register.md)
 
 ## Points de validation restants
